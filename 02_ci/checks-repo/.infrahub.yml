@@ -1,0 +1,15 @@
+---
+queries:
+  - name: lab_inventory
+    file_path: queries/lab_inventory.gql
+
+check_definitions:
+  - name: firewall_dual_homing
+    class_name: FirewallDualHoming
+    file_path: checks/firewall_dual_homing.py
+  - name: application_criticality
+    class_name: ApplicationCriticality
+    file_path: checks/application_criticality.py
+  - name: application_isolation
+    class_name: ApplicationIsolation
+    file_path: checks/application_isolation.py

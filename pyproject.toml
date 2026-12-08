@@ -1,0 +1,9 @@
+[project]
+name = "lab-infrahub-branching-perf-scalability"
+version = "0.1.0"
+description = "Lab of the talk Infrahub Branching Performance and Scalability: Technical Deep Dive"
+# The scripts run in the task-worker container of the Infrahub 1.12.3 image, with its Python and SDK.
+requires-python = ">=3.14"
+
+[tool.ruff]
+line-length = 120

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 582" role="img" aria-label="What a branch with one change adds to the graph, measured on the lab. A, create the branch: one Branch node demo-branching, hierarchy level 2, with one IS_PART_OF relationship to the Root node, like main and -global-; the relationship has no properties, and the Branch node has no relationship to the data and no relationship to main. Plus 1 node, plus 1 relationship. B, edit on the branch: the status attribute of rtr-par-01 keeps its HAS_VALUE relationship on main, branch level 1, to active, and gets one HAS_VALUE relationship on demo-branching, branch level 2, to maintenance. Plus 1 relationship, and a value node only when the value is new. C, the diff, computed later by a flow: a DiffRoot for demo-branching and a partner DiffRoot for main, linked by DIFF_HAS_PARTNER, and linked to the proposed change when one is open; under the branch root, DIFF_HAS_NODE to a DiffNode for rtr-par-01, DIFF_HAS_ATTRIBUTE to a DiffAttribute status, DIFF_HAS_PROPERTY to a DiffProperty active to maintenance. Plus 5 nodes, plus 4 relationships. These relationships carry no branch, no from and no to. A merge or a delete freezes the tree, and it stays in the graph.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .node rect { stroke-width: 1.5; }
+    .node text { fill: #000; }
+    .node .sub { fill: #334155; font-size: 13px; }
+    .blue rect { fill: #dbeafe; stroke: #2563eb; }
+    .slate rect { fill: #f1f5f9; stroke: #64748b; }
+    .violet rect { fill: #ede9fe; stroke: #7c3aed; }
+    .green rect { fill: #dcfce7; stroke: #16a34a; }
+    .amber rect { fill: #fde7c8; stroke: #c77700; }
+    .optional rect { stroke-dasharray: 5 4; }
+    .panel { fill: rgba(0, 0, 0, 0.035); stroke: none; }
+    .edge { fill: none; stroke: rgba(0, 0, 0, 0.45); stroke-width: 1.5; }
+    .edge-main { fill: none; stroke: #2563eb; stroke-width: 2; }
+    .edge-branch { fill: none; stroke: #7c3aed; stroke-width: 2; }
+    .edge-diff { fill: none; stroke: #c77700; stroke-width: 2; }
+    .edge-dash { stroke-dasharray: 5 4; }
+    .head { fill: rgba(0, 0, 0, 0.45); }
+    .head-main { fill: #2563eb; }
+    .head-branch { fill: #7c3aed; }
+    .head-diff { fill: #c77700; }
+    .section { font-weight: bold; }
+    text.big { font-size: 22px; font-weight: bold; }
+    tspan.main { fill: #2563eb; font-weight: bold; }
+    tspan.branch { fill: #7c3aed; font-weight: bold; }
+  </style>
+  <defs>
+    <marker id="fp-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="fp-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-main" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="fp-branch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-branch" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="fp-diff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-diff" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect width="920" height="582" fill="#ffffff"/>
+
+  <rect class="panel" x="10" y="10" width="370" height="252" rx="10"/>
+  <text class="section" x="26" y="38">A. Create the branch</text>
+  <g class="node slate"><rect x="150" y="52" width="100" height="36" rx="8"/><text x="200" y="75" text-anchor="middle" font-weight="bold">Root</text></g>
+  <text class="small num" x="262" y="68">IS_PART_OF</text>
+  <text class="small" x="262" y="85">no properties</text>
+  <g class="node blue"><rect x="26" y="128" width="90" height="70" rx="8"/><text x="71" y="150" text-anchor="middle" font-weight="bold">Branch</text><text class="sub num" x="71" y="170" text-anchor="middle">main</text><text class="sub" x="71" y="189" text-anchor="middle">level 1</text></g>
+  <g class="node slate"><rect x="126" y="128" width="100" height="70" rx="8"/><text x="176" y="150" text-anchor="middle" font-weight="bold">Branch</text><text class="sub num" x="176" y="170" text-anchor="middle">-global-</text><text class="sub" x="176" y="189" text-anchor="middle">level 1</text></g>
+  <g class="node violet"><rect x="236" y="128" width="134" height="70" rx="8"/><text x="303" y="150" text-anchor="middle" font-weight="bold">Branch</text><text class="sub num" x="303" y="170" text-anchor="middle">demo-branching</text><text class="sub" x="303" y="189" text-anchor="middle">level 2</text></g>
+  <path class="edge" d="M71,128 L170,92" marker-end="url(#fp-head)"/>
+  <path class="edge" d="M176,128 L196,92" marker-end="url(#fp-head)"/>
+  <path class="edge-branch" d="M303,128 L230,92" marker-end="url(#fp-branch)"/>
+  <text class="big" x="26" y="232" style="fill:#7c3aed">+1 node, +1 relationship</text>
+  <text class="small" x="26" y="252">no relationship to the data, none to main</text>
+
+  <rect class="panel" x="390" y="10" width="520" height="252" rx="10"/>
+  <text class="section" x="406" y="38">B. Edit on the branch</text>
+  <g class="node slate"><rect x="406" y="100" width="150" height="50" rx="8"/><text x="481" y="122" text-anchor="middle" font-weight="bold">Attribute</text><text class="sub" x="481" y="140" text-anchor="middle">status of rtr-par-01</text></g>
+  <g class="node green"><rect x="770" y="55" width="130" height="50" rx="8"/><text x="835" y="77" text-anchor="middle" font-weight="bold">AttributeValue</text><text class="sub num" x="835" y="95" text-anchor="middle">"active"</text></g>
+  <g class="node green"><rect x="770" y="145" width="130" height="50" rx="8"/><text x="835" y="167" text-anchor="middle" font-weight="bold">AttributeValue</text><text class="sub num" x="835" y="185" text-anchor="middle">"maintenance"</text></g>
+  <path class="edge-main" d="M556,115 H568 V80 H766" marker-end="url(#fp-main)"/>
+  <text class="small num" x="678" y="72" text-anchor="middle"><tspan class="main">branch: main</tspan></text>
+  <text class="small num" x="678" y="97" text-anchor="middle">branch_level: 1</text>
+  <path class="edge-branch" d="M556,135 H568 V170 H766" marker-end="url(#fp-branch)"/>
+  <text class="small num" x="672" y="162" text-anchor="middle"><tspan class="branch">branch: demo-branching</tspan></text>
+  <text class="small num" x="678" y="187" text-anchor="middle">branch_level: 2</text>
+  <text class="big" x="406" y="232" style="fill:#7c3aed">+1 relationship</text>
+  <text class="small" x="578" y="230">a value node too, only when the value is new</text>
+  <text class="small" x="406" y="252">a branch finds its data through the branch string on each relationship</text>
+
+  <rect class="panel" x="10" y="272" width="900" height="300" rx="10"/>
+  <text class="section" x="26" y="300">C. Diff, computed by a flow: proposed change, diff refresh, rebase, merge</text>
+  <g class="node amber"><rect x="30" y="330" width="200" height="60" rx="8"/><text x="130" y="354" text-anchor="middle" font-weight="bold">DiffRoot</text><text class="sub num" x="130" y="376" text-anchor="middle">diff_branch: main</text></g>
+  <g class="node amber"><rect x="310" y="330" width="240" height="60" rx="8"/><text x="430" y="354" text-anchor="middle" font-weight="bold">DiffRoot</text><text class="sub num" x="430" y="376" text-anchor="middle">diff_branch: demo-branching</text></g>
+  <g class="node slate optional"><rect x="660" y="330" width="230" height="60" rx="8"/><text x="775" y="354" text-anchor="middle" font-weight="bold">proposed change</text><text class="sub" x="775" y="376" text-anchor="middle">only when one is open</text></g>
+  <path class="edge-diff" d="M230,360 H310"/>
+  <text class="small num" x="270" y="322" text-anchor="middle">DIFF_HAS_PARTNER</text>
+  <path class="edge-diff edge-dash" d="M550,360 H656" marker-end="url(#fp-diff)"/>
+  <text class="small num" x="603" y="322" text-anchor="middle">DIFF_FOR_PROPOSED_CHANGE</text>
+
+  <g class="node amber"><rect x="310" y="440" width="180" height="60" rx="8"/><text x="400" y="464" text-anchor="middle" font-weight="bold">DiffNode</text><text class="sub" x="400" y="486" text-anchor="middle">rtr-par-01 · updated</text></g>
+  <g class="node amber"><rect x="560" y="440" width="140" height="60" rx="8"/><text x="630" y="464" text-anchor="middle" font-weight="bold">DiffAttribute</text><text class="sub num" x="630" y="486" text-anchor="middle">status</text></g>
+  <g class="node amber"><rect x="760" y="440" width="140" height="60" rx="8"/><text x="830" y="464" text-anchor="middle" font-weight="bold">DiffProperty</text><text class="sub" x="830" y="486" text-anchor="middle">active → maintenance</text></g>
+  <path class="edge-diff" d="M400,390 V436" marker-end="url(#fp-diff)"/>
+  <text class="small num" x="408" y="418">DIFF_HAS_NODE</text>
+  <path class="edge-diff" d="M490,470 H556" marker-end="url(#fp-diff)"/>
+  <text class="small num" x="523" y="518" text-anchor="middle">DIFF_HAS_ATTRIBUTE</text>
+  <path class="edge-diff" d="M700,470 H756" marker-end="url(#fp-diff)"/>
+  <text class="small num" x="728" y="518" text-anchor="middle">DIFF_HAS_PROPERTY</text>
+  <text class="small" x="30" y="458">on the lab, for one change:</text>
+  <text class="big" x="30" y="486" style="fill:#c77700">+5 nodes, +4 relationships</text>
+
+  <text class="small" x="26" y="544">No branch, no from, no to on these relationships: 2 roots, then up to 3 nodes and 3 relationships per changed attribute.</text>
+  <text class="small" x="26" y="562">A merge or a delete freezes the tree, and it stays in the graph: infrahub db delete-diffs keeps frozen diffs.</text>
+</svg>

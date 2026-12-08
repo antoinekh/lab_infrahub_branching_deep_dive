@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-label="The life of the branch demo-branching against main. t0: the seed sets the status of rtr-par-01 to active on main. t1: the branch is created, branched_from is t1. t2: the branch sets the status to maintenance. t3: a description is set on main; the branch does not see it, because it reads main as of t1. t4: a rebase moves branched_from to t4, and the branch now sees the description; its own relationship restarts at t4. t5: the merge writes maintenance on main and closes the old main relationship; the branch keeps its own relationship until it is deleted.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .edge-main { fill: none; stroke: #2563eb; stroke-width: 2; }
+    .edge-branch { fill: none; stroke: #7c3aed; stroke-width: 2; }
+    .edge-dash { stroke-dasharray: 5 4; }
+    .head-main { fill: #2563eb; }
+    .head-branch { fill: #7c3aed; }
+    .band { fill: rgba(0, 0, 0, 0.05); stroke: none; }
+    .rule { stroke: rgba(0, 0, 0, 0.12); stroke-width: 1; }
+    text.main, tspan.main { fill: #2563eb; font-weight: bold; }
+    text.branch, tspan.branch { fill: #7c3aed; font-weight: bold; }
+  </style>
+  <defs>
+    <marker id="tl-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-main" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="tl-branch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-branch" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect width="920" height="330" fill="#ffffff"/>
+
+  <rect class="band" x="300" y="96" width="250" height="62" rx="6"/>
+  <text class="small" x="425" y="122" text-anchor="middle">changes on main after t1:</text>
+  <text class="small" x="425" y="141" text-anchor="middle">invisible to the branch</text>
+
+  <text class="main" x="20" y="85">main</text>
+  <path class="edge-main" d="M80,80 H900" marker-end="url(#tl-main)"/>
+  <text class="branch" x="20" y="205">branch</text>
+  <path class="edge-branch" d="M240,80 C270,80 270,200 300,200 H810 C840,200 840,80 870,80"/>
+  <path class="edge-branch edge-dash" d="M600,80 C625,80 625,200 650,200"/>
+
+  <circle cx="120" cy="80" r="6" fill="#2563eb"/>
+  <text class="small" x="120" y="58" text-anchor="middle">status = active</text>
+  <circle cx="240" cy="80" r="6" fill="#7c3aed"/>
+  <text class="small" x="240" y="58" text-anchor="middle">branch created</text>
+  <circle cx="370" cy="200" r="6" fill="#7c3aed"/>
+  <text class="small" x="370" y="226" text-anchor="middle">status = maintenance</text>
+  <circle cx="490" cy="80" r="6" fill="#2563eb"/>
+  <text class="small" x="490" y="58" text-anchor="middle">description set</text>
+  <circle cx="600" cy="80" r="6" fill="#7c3aed"/>
+  <text class="small" x="600" y="58" text-anchor="middle">rebase</text>
+  <circle cx="870" cy="80" r="6" fill="#7c3aed"/>
+  <text class="small" x="870" y="58" text-anchor="middle">merge</text>
+
+  <text class="num small" x="120" y="102" text-anchor="middle">t0</text>
+  <text class="num small" x="228" y="102" text-anchor="end">t1</text>
+  <text class="num small" x="370" y="188" text-anchor="middle">t2</text>
+  <text class="num small" x="490" y="102" text-anchor="middle">t3</text>
+  <text class="num small" x="588" y="102" text-anchor="end">t4</text>
+  <text class="num small" x="880" y="102">t5</text>
+
+  <text class="small" x="662" y="128">branched_from moves to t4:</text>
+  <text class="small" x="662" y="146">the branch sees t3</text>
+  <text class="small" x="900" y="226" text-anchor="end">main gets maintenance,</text>
+  <text class="small" x="900" y="244" text-anchor="end">its old relationship is closed</text>
+
+  <line class="rule" x1="20" y1="270" x2="900" y2="270"/>
+  <text x="20" y="300">read on the branch = <tspan class="main">main as of branched_from</tspan> + <tspan class="branch">the branch relationships as of now</tspan></text>
+</svg>

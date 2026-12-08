@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" role="img" aria-label="The lab topology. Three sites, par, lys and mrs. Each site has a router pair, rtr-site-01 and rtr-site-02, linked together. Every router connects to the backbone. In the data, the backbone is a cable from each router to the router with the same number in the next site: par to lys, lys to mrs. Each site has three firewalls, one per criticality: non-prod, prod and restricted. Each firewall has one uplink to each router of its pair. Two applications sit behind each firewall, with the criticality of the firewall.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .node rect { stroke-width: 1.5; }
+    .node text { fill: #000; }
+    .node .sub { fill: #334155; font-size: 12px; }
+    .blue rect { fill: #dbeafe; stroke: #2563eb; }
+    .slate rect { fill: #f1f5f9; stroke: #64748b; }
+    .amber rect { fill: #fde7c8; stroke: #c77700; }
+    .red rect { fill: #fee2e2; stroke: #dc2626; }
+    .green rect { fill: #dcfce7; stroke: #16a34a; }
+    .panel { fill: rgba(0, 0, 0, 0.035); stroke: none; }
+    .uplink { fill: none; stroke: rgba(0, 0, 0, 0.45); stroke-width: 1.5; }
+    .pair { fill: none; stroke: #2563eb; stroke-width: 2; }
+    .attach { fill: none; stroke: #16a34a; stroke-width: 1.5; }
+    .cloud { fill: #f8fafc; stroke: #64748b; stroke-width: 1.5; }
+  </style>
+
+  <rect width="960" height="580" fill="#ffffff"/>
+  <rect class="panel" x="13" y="142" width="304" height="330" rx="10"/>
+  <text x="27" y="462" font-weight="bold">par</text>
+  <rect class="panel" x="328" y="142" width="304" height="330" rx="10"/>
+  <text x="342" y="462" font-weight="bold">lys</text>
+  <rect class="panel" x="643" y="142" width="304" height="330" rx="10"/>
+  <text x="657" y="462" font-weight="bold">mrs</text>
+  <path class="cloud" d="M250,98 A30,30 0 0 1 274,52 A62,62 0 0 1 372,44 A62,62 0 0 1 480,48 A62,62 0 0 1 588,44 A62,62 0 0 1 686,52 A30,30 0 0 1 710,98 A260,30 0 0 1 480,102 A260,30 0 0 1 250,98 Z"/>
+  <text x="480" y="64" text-anchor="middle" font-weight="bold">backbone</text>
+  <path class="pair" d="M105,168 L290,101"/>
+  <path class="pair" d="M225,168 L351,101"/>
+  <path class="pair" d="M420,168 L450,101"/>
+  <path class="pair" d="M540,168 L510,101"/>
+  <path class="pair" d="M735,168 L609,101"/>
+  <path class="pair" d="M855,168 L670,101"/>
+  <path class="uplink" d="M63,308 L105,208 M63,308 L225,208"/>
+  <path class="uplink" d="M165,308 L105,208 M165,308 L225,208"/>
+  <path class="uplink" d="M267,308 L105,208 M267,308 L225,208"/>
+  <path class="pair" d="M155,188 H175"/>
+  <g class="node blue"><rect x="55" y="168" width="100" height="40" rx="8"/><text class="num" x="105" y="193" text-anchor="middle" font-size="13">rtr-par-01</text></g>
+  <g class="node blue"><rect x="175" y="168" width="100" height="40" rx="8"/><text class="num" x="225" y="193" text-anchor="middle" font-size="13">rtr-par-02</text></g>
+  <path class="attach" d="M63,352 V384"/>
+  <g class="node slate"><rect x="15" y="308" width="96" height="44" rx="8"/><text class="num" x="63" y="327" text-anchor="middle" font-size="12">fw-par-np01</text><text class="sub" x="63" y="344" text-anchor="middle">non-prod</text></g>
+  <g class="node green"><rect x="15" y="384" width="96" height="44" rx="8"/><text class="num" x="63" y="403" text-anchor="middle" font-size="11">staging-01</text><text class="num" x="63" y="420" text-anchor="middle" font-size="11">sandbox-01</text></g>
+  <path class="attach" d="M165,352 V384"/>
+  <g class="node amber"><rect x="117" y="308" width="96" height="44" rx="8"/><text class="num" x="165" y="327" text-anchor="middle" font-size="12">fw-par-p01</text><text class="sub" x="165" y="344" text-anchor="middle">prod</text></g>
+  <g class="node green"><rect x="117" y="384" width="96" height="44" rx="8"/><text class="num" x="165" y="403" text-anchor="middle" font-size="11">webshop-01</text><text class="num" x="165" y="420" text-anchor="middle" font-size="11">crm-01</text></g>
+  <path class="attach" d="M267,352 V384"/>
+  <g class="node red"><rect x="219" y="308" width="96" height="44" rx="8"/><text class="num" x="267" y="327" text-anchor="middle" font-size="12">fw-par-r01</text><text class="sub" x="267" y="344" text-anchor="middle">restricted</text></g>
+  <g class="node green"><rect x="219" y="384" width="96" height="44" rx="8"/><text class="num" x="267" y="403" text-anchor="middle" font-size="11">payments-01</text><text class="num" x="267" y="420" text-anchor="middle" font-size="11">cardvault-01</text></g>
+  <path class="uplink" d="M378,308 L420,208 M378,308 L540,208"/>
+  <path class="uplink" d="M480,308 L420,208 M480,308 L540,208"/>
+  <path class="uplink" d="M582,308 L420,208 M582,308 L540,208"/>
+  <path class="pair" d="M470,188 H490"/>
+  <g class="node blue"><rect x="370" y="168" width="100" height="40" rx="8"/><text class="num" x="420" y="193" text-anchor="middle" font-size="13">rtr-lys-01</text></g>
+  <g class="node blue"><rect x="490" y="168" width="100" height="40" rx="8"/><text class="num" x="540" y="193" text-anchor="middle" font-size="13">rtr-lys-02</text></g>
+  <path class="attach" d="M378,352 V384"/>
+  <g class="node slate"><rect x="330" y="308" width="96" height="44" rx="8"/><text class="num" x="378" y="327" text-anchor="middle" font-size="12">fw-lys-np01</text><text class="sub" x="378" y="344" text-anchor="middle">non-prod</text></g>
+  <g class="node green"><rect x="330" y="384" width="96" height="44" rx="8"/><text class="num" x="378" y="403" text-anchor="middle" font-size="11">staging-02</text><text class="num" x="378" y="420" text-anchor="middle" font-size="11">sandbox-02</text></g>
+  <path class="attach" d="M480,352 V384"/>
+  <g class="node amber"><rect x="432" y="308" width="96" height="44" rx="8"/><text class="num" x="480" y="327" text-anchor="middle" font-size="12">fw-lys-p01</text><text class="sub" x="480" y="344" text-anchor="middle">prod</text></g>
+  <g class="node green"><rect x="432" y="384" width="96" height="44" rx="8"/><text class="num" x="480" y="403" text-anchor="middle" font-size="11">webshop-02</text><text class="num" x="480" y="420" text-anchor="middle" font-size="11">crm-02</text></g>
+  <path class="attach" d="M582,352 V384"/>
+  <g class="node red"><rect x="534" y="308" width="96" height="44" rx="8"/><text class="num" x="582" y="327" text-anchor="middle" font-size="12">fw-lys-r01</text><text class="sub" x="582" y="344" text-anchor="middle">restricted</text></g>
+  <g class="node green"><rect x="534" y="384" width="96" height="44" rx="8"/><text class="num" x="582" y="403" text-anchor="middle" font-size="11">payments-02</text><text class="num" x="582" y="420" text-anchor="middle" font-size="11">cardvault-02</text></g>
+  <path class="uplink" d="M693,308 L735,208 M693,308 L855,208"/>
+  <path class="uplink" d="M795,308 L735,208 M795,308 L855,208"/>
+  <path class="uplink" d="M897,308 L735,208 M897,308 L855,208"/>
+  <path class="pair" d="M785,188 H805"/>
+  <g class="node blue"><rect x="685" y="168" width="100" height="40" rx="8"/><text class="num" x="735" y="193" text-anchor="middle" font-size="13">rtr-mrs-01</text></g>
+  <g class="node blue"><rect x="805" y="168" width="100" height="40" rx="8"/><text class="num" x="855" y="193" text-anchor="middle" font-size="13">rtr-mrs-02</text></g>
+  <path class="attach" d="M693,352 V384"/>
+  <g class="node slate"><rect x="645" y="308" width="96" height="44" rx="8"/><text class="num" x="693" y="327" text-anchor="middle" font-size="12">fw-mrs-np01</text><text class="sub" x="693" y="344" text-anchor="middle">non-prod</text></g>
+  <g class="node green"><rect x="645" y="384" width="96" height="44" rx="8"/><text class="num" x="693" y="403" text-anchor="middle" font-size="11">staging-03</text><text class="num" x="693" y="420" text-anchor="middle" font-size="11">sandbox-03</text></g>
+  <path class="attach" d="M795,352 V384"/>
+  <g class="node amber"><rect x="747" y="308" width="96" height="44" rx="8"/><text class="num" x="795" y="327" text-anchor="middle" font-size="12">fw-mrs-p01</text><text class="sub" x="795" y="344" text-anchor="middle">prod</text></g>
+  <g class="node green"><rect x="747" y="384" width="96" height="44" rx="8"/><text class="num" x="795" y="403" text-anchor="middle" font-size="11">webshop-03</text><text class="num" x="795" y="420" text-anchor="middle" font-size="11">crm-03</text></g>
+  <path class="attach" d="M897,352 V384"/>
+  <g class="node red"><rect x="849" y="308" width="96" height="44" rx="8"/><text class="num" x="897" y="327" text-anchor="middle" font-size="12">fw-mrs-r01</text><text class="sub" x="897" y="344" text-anchor="middle">restricted</text></g>
+  <g class="node green"><rect x="849" y="384" width="96" height="44" rx="8"/><text class="num" x="897" y="403" text-anchor="middle" font-size="11">payments-03</text><text class="num" x="897" y="420" text-anchor="middle" font-size="11">cardvault-03</text></g>
+  <text class="small" x="13" y="502">Routers: DcimDevice (role core). Firewalls: SecurityFirewall. Applications: ServiceApplication.</text>
+  <text class="small" x="13" y="522">Links: DcimCable between two InterfacePhysical. Each firewall has one uplink to each router of its own pair.</text>
+  <text class="small" x="13" y="542">Backbone: in the data, a cable to the next site, between routers of the same number (rtr-par-01 to rtr-lys-01, ...).</text>
+  <text class="small" x="13" y="562">6 routers, 9 firewalls, 18 applications, 25 cables. seed.py --sites N adds sites to the chain.</text>
+</svg>

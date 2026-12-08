@@ -1,0 +1,50 @@
+---
+# Lab changes to the Infrahub 1.12.3 release compose file.
+x-lab-env: &lab_env
+  # A proxy in ~/.docker/config.json is injected into every container: the service names must bypass it.
+  NO_PROXY: &no_proxy_value "localhost,127.0.0.0/8,10.0.0.0/8,172.0.0.0/8,192.168.0.0/16,infrahub-server,task-worker,task-manager,task-manager-db,database,message-queue,cache,gitea"
+  no_proxy: *no_proxy_value
+  INFRAHUB_ANALYTICS_ENABLE: "false"
+  # The daily telemetry flow still gathers its data with this set: only the upload is skipped.
+  INFRAHUB_TELEMETRY_OPTOUT: "true"
+
+services:
+  database:
+    environment: *lab_env
+    ports:
+      - 7474:7474
+      - 7687:7687
+  infrahub-server:
+    environment: *lab_env
+    # INFRAHUB_PORT moves the UI and API when 8000 is already taken on the host.
+    ports: !override
+      - ${INFRAHUB_PORT:-8000}:8000
+  task-worker:
+    environment:
+      <<: *lab_env
+      # The SDK client of a check gets this timeout per call; the first traversal queries on a new branch pass the 60 s default.
+      INFRAHUB_TIMEOUT: "300"
+    # The release file fixes 2 replicas; the variable lets a laptop run 1.
+    deploy:
+      replicas: ${INFRAHUB_TASK_WORKER_REPLICAS:-2}
+  task-manager:
+    environment: *lab_env
+
+  # Local Git server for the repository of the checks: the lab needs no internet access.
+  gitea:
+    image: gitea/gitea:1.24.6
+    restart: unless-stopped
+    environment:
+      <<: *lab_env
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__server__ROOT_URL: http://gitea:3000/
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__service__DISABLE_REGISTRATION: "true"
+    volumes:
+      - gitea_data:/data
+    ports:
+      - 3000:3000
+
+volumes:
+  gitea_data:

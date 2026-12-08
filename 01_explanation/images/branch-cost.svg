@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-label="What a branch costs. Create: one Branch node and one IS_PART_OF relationship to the Root node, 1.5 to 6 seconds on the client, whatever the size of the graph. The data is not copied: a read on the branch takes the relationships of main as of branched_from plus the relationships written on the branch. Delete: Infrahub must find and remove every relationship written on the branch, clean the nodes only the branch used and refresh every registry, 4 to 15 seconds even for an empty branch.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .node rect { stroke-width: 1.5; }
+    .node text { fill: #000; }
+    .node .sub { fill: #334155; font-size: 13px; }
+    .blue rect { fill: #dbeafe; stroke: #2563eb; }
+    .slate rect { fill: #f1f5f9; stroke: #64748b; }
+    .violet rect { fill: #ede9fe; stroke: #7c3aed; }
+    .panel { fill: rgba(0, 0, 0, 0.035); stroke: none; }
+    .edge { fill: none; stroke: #7c3aed; stroke-width: 2; }
+    .ghost { fill: none; stroke: rgba(0, 0, 0, 0.3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .gone { fill: none; stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .head { fill: #7c3aed; }
+    text.big { font-size: 26px; font-weight: bold; }
+  </style>
+  <defs>
+    <marker id="bc-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect width="920" height="330" fill="#ffffff"/>
+
+  <rect class="panel" x="10" y="10" width="445" height="310" rx="10"/>
+  <text x="26" y="40" font-weight="bold">Create a branch</text>
+  <g class="node slate"><rect x="40" y="70" width="120" height="44" rx="8"/><text x="100" y="97" text-anchor="middle" font-weight="bold">Root</text></g>
+  <g class="node violet"><rect x="290" y="70" width="140" height="58" rx="8"/><text x="360" y="94" text-anchor="middle" font-weight="bold">Branch</text><text class="sub num" x="360" y="114" text-anchor="middle">branched_from</text></g>
+  <path class="edge" d="M290,92 H164" marker-end="url(#bc-head)"/>
+  <text class="small num" x="226" y="84" text-anchor="middle">IS_PART_OF</text>
+  <text class="big" x="26" y="175" style="fill:#7c3aed">+1 node, +1 relationship</text>
+  <text x="26" y="205">1.5 to 6 s on the client, whatever the graph size</text>
+  <text class="small" x="26" y="240">No data is copied. A read on the branch takes the relationships</text>
+  <text class="small" x="26" y="258">of main as of branched_from, plus the relationships written</text>
+  <text class="small" x="26" y="276">on the branch: the branch is a filter, not a copy.</text>
+
+  <rect class="panel" x="465" y="10" width="445" height="310" rx="10"/>
+  <text x="481" y="40" font-weight="bold">Delete a branch</text>
+  <g class="node blue"><rect x="495" y="70" width="110" height="40" rx="8"/><text x="550" y="95" text-anchor="middle">object</text></g>
+  <g class="node blue"><rect x="760" y="70" width="110" height="40" rx="8"/><text x="815" y="95" text-anchor="middle">value</text></g>
+  <path class="gone" d="M605,82 H760"/>
+  <path class="gone" d="M605,98 H760"/>
+  <text class="small" x="682" y="74" text-anchor="middle" style="fill:#dc2626">relationships of the branch</text>
+  <text class="small" x="682" y="126" text-anchor="middle">found and removed one by one</text>
+  <text class="big" x="481" y="175" style="fill:#dc2626">4 to 15 s</text>
+  <text x="481" y="205">even for an empty branch</text>
+  <text class="small" x="481" y="240">Find every relationship of the branch, clean the nodes that</text>
+  <text class="small" x="481" y="258">only the branch used, refresh every registry. Merges</text>
+  <text class="small" x="481" y="276">take 16 to 43 s under one global lock (first blog post).</text>
+</svg>

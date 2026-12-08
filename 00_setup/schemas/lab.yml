@@ -1,0 +1,113 @@
+---
+# yaml-language-server: $schema=https://schema.infrahub.app/infrahub/schema/latest.json
+# Lab extension on top of the OpsMill schema library: firewalls and the applications behind them.
+version: "1.0"
+
+nodes:
+  - name: Firewall
+    namespace: Security
+    description: Firewall between the applications and the backbone routers.
+    label: Firewall
+    icon: mdi:wall-fire
+    include_in_menu: true
+    inherit_from:
+      - DcimGenericDevice
+      - DcimPhysicalDevice
+    human_friendly_id:
+      - name__value
+    order_by:
+      - name__value
+    display_label: name__value
+    attributes:
+      - name: criticality
+        kind: Dropdown
+        optional: false
+        order_weight: 1100
+        choices:
+          - name: non_prod
+            label: Non prod
+            color: "#bfbfbf"
+          - name: prod
+            label: Prod
+            color: "#7f9fff"
+          - name: restricted
+            label: Restricted
+            color: "#ff7f7f"
+      - name: status
+        kind: Dropdown
+        optional: false
+        default_value: active
+        order_weight: 1200
+        choices:
+          - name: active
+            label: Active
+            color: "#00d25b"
+          - name: maintenance
+            label: Maintenance
+            color: "#ff9800"
+    relationships:
+      - name: applications
+        peer: ServiceApplication
+        identifier: service_application__device
+        cardinality: many
+        kind: Generic
+        optional: true
+
+  - name: Application
+    namespace: Service
+    description: An application service, reachable on one service IP behind a firewall.
+    label: Application
+    icon: mdi:application-cog
+    include_in_menu: true
+    human_friendly_id:
+      - name__value
+    order_by:
+      - name__value
+    display_label: name__value
+    attributes:
+      - name: name
+        kind: Text
+        unique: true
+        optional: false
+        order_weight: 1000
+      - name: criticality
+        kind: Dropdown
+        optional: false
+        order_weight: 1100
+        choices:
+          - name: non_prod
+            label: Non prod
+            color: "#bfbfbf"
+          - name: prod
+            label: Prod
+            color: "#7f9fff"
+          - name: restricted
+            label: Restricted
+            color: "#ff7f7f"
+      # An attribute, not an IPAM object: Graph Traversal leaves the IP namespaces out by default.
+      - name: service_ip
+        label: Service IP
+        kind: IPHost
+        optional: false
+        order_weight: 1200
+    relationships:
+      # Generic peer on purpose: an application attached to a router is the bypass that the criticality check must catch.
+      - name: devices
+        peer: DcimGenericDevice
+        identifier: service_application__device
+        cardinality: many
+        kind: Generic
+        optional: true
+        order_weight: 1300
+
+extensions:
+  nodes:
+    # Routers show their directly attached applications too, so a bypass is visible on the router page.
+    - kind: DcimDevice
+      relationships:
+        - name: applications
+          peer: ServiceApplication
+          identifier: service_application__device
+          cardinality: many
+          kind: Generic
+          optional: true

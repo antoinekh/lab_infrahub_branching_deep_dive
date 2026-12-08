@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-label="The three checks. Rule 1, design, firewall_dual_homing: a firewall has one uplink to each router of its own pair. A single uplink fails, an uplink to another pair fails, a planned cable counts. Rule 2, design, application_criticality: every path from an application to a router crosses a firewall of at least its level. A path through a restricted firewall passes, a path through a prod firewall fails, a direct attachment to a router is a bypass and fails. Rule 3, state, application_isolation: an application keeps an active firewall with a connected uplink to an active router.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .node rect { stroke-width: 1.5; }
+    .node text { fill: #000; font-size: 13px; }
+    .blue rect { fill: #dbeafe; stroke: #2563eb; }
+    .slate rect { fill: #f1f5f9; stroke: #64748b; }
+    .amber rect { fill: #fde7c8; stroke: #c77700; }
+    .red rect { fill: #fee2e2; stroke: #dc2626; }
+    .green rect { fill: #dcfce7; stroke: #16a34a; }
+    .panel { fill: rgba(0, 0, 0, 0.035); stroke: none; }
+    .ok { fill: none; stroke: #16a34a; stroke-width: 2; }
+    .bad { fill: none; stroke: #dc2626; stroke-width: 2; }
+    .dash { stroke-dasharray: 6 4; }
+    text.pass { fill: #16a34a; font-weight: bold; font-size: 13px; }
+    text.fail { fill: #dc2626; font-weight: bold; font-size: 13px; }
+    .tag { font-size: 12px; font-weight: bold; }
+  </style>
+  <rect width="920" height="430" fill="#ffffff"/>
+
+  <!-- Rule 1 -->
+  <rect class="panel" x="10" y="10" width="290" height="410" rx="10"/>
+  <text x="24" y="38" font-weight="bold">1. Dual-homing</text>
+  <text class="small num" x="24" y="58">firewall_dual_homing</text>
+  <text class="tag" x="24" y="78" style="fill:#2563eb">DESIGN RULE</text>
+  <g class="node blue"><rect x="40" y="100" width="90" height="34" rx="8"/><text class="num" x="85" y="122" text-anchor="middle">rtr-lys-01</text></g>
+  <g class="node blue"><rect x="180" y="100" width="90" height="34" rx="8"/><text class="num" x="225" y="122" text-anchor="middle">rtr-lys-02</text></g>
+  <g class="node red"><rect x="105" y="200" width="100" height="34" rx="8"/><text class="num" x="155" y="222" text-anchor="middle">fw-lys-r02</text></g>
+  <path class="ok" d="M140,200 L90,134"/>
+  <path class="ok dash" d="M170,200 L220,134"/>
+  <text class="small" x="232" y="176">planned</text>
+  <text class="small" x="232" y="192">counts</text>
+  <text class="pass" x="24" y="270">✓ one uplink to each router of its pair</text>
+  <text class="fail" x="24" y="300">✗ one uplink only</text>
+  <text class="fail" x="24" y="325">✗ two uplinks to the same router</text>
+  <text class="fail" x="24" y="350">✗ an uplink to another pair</text>
+  <text class="small" x="24" y="390">The pair: the two core routers</text>
+  <text class="small" x="24" y="408">of the firewall's own site.</text>
+
+  <!-- Rule 2 -->
+  <rect class="panel" x="315" y="10" width="290" height="410" rx="10"/>
+  <text x="329" y="38" font-weight="bold">2. Criticality on every path</text>
+  <text class="small num" x="329" y="58">application_criticality</text>
+  <text class="tag" x="329" y="78" style="fill:#2563eb">DESIGN RULE</text>
+  <g class="node blue"><rect x="530" y="160" width="64" height="34" rx="8"/><text class="num" x="562" y="182" text-anchor="middle">rtr</text></g>
+  <g class="node green"><rect x="325" y="160" width="100" height="34" rx="8"/><text class="num" x="375" y="182" text-anchor="middle">payments-01</text></g>
+  <g class="node red"><rect x="440" y="100" width="76" height="34" rx="8"/><text class="num" x="478" y="122" text-anchor="middle">fw r01</text></g>
+  <g class="node amber"><rect x="440" y="220" width="76" height="34" rx="8"/><text class="num" x="478" y="242" text-anchor="middle">fw p01</text></g>
+  <path class="ok" d="M400,160 L445,134 M516,117 L540,160"/>
+  <path class="bad" d="M400,194 L445,220 M516,237 L540,194"/>
+  <path class="bad dash" d="M425,177 H530"/>
+  <text class="small" x="478" y="170" text-anchor="middle" style="fill:#dc2626">bypass</text>
+  <text class="pass" x="329" y="290">✓ a firewall of its level or above</text>
+  <text class="fail" x="329" y="320">✗ a lower firewall on one path</text>
+  <text class="fail" x="329" y="345">✗ attached directly to a router</text>
+  <text class="small" x="329" y="380">non-prod &lt; prod &lt; restricted.</text>
+  <text class="small" x="329" y="398">Every path, not the shortest one:</text>
+  <text class="small" x="329" y="416">a hurried move keeps a weak path.</text>
+
+  <!-- Rule 3 -->
+  <rect class="panel" x="620" y="10" width="290" height="410" rx="10"/>
+  <text x="634" y="38" font-weight="bold">3. No isolated application</text>
+  <text class="small num" x="634" y="58">application_isolation</text>
+  <text class="tag" x="634" y="78" style="fill:#c77700">STATE RULE</text>
+  <g class="node amber"><rect x="660" y="100" width="90" height="34" rx="8"/><text class="num" x="705" y="122" text-anchor="middle">maintenance</text></g>
+  <g class="node blue"><rect x="790" y="100" width="90" height="34" rx="8"/><text class="num" x="835" y="122" text-anchor="middle">active</text></g>
+  <g class="node red"><rect x="720" y="200" width="100" height="34" rx="8"/><text class="num" x="770" y="222" text-anchor="middle">firewall</text></g>
+  <path class="bad dash" d="M755,200 L705,134"/>
+  <path class="ok" d="M785,200 L835,134"/>
+  <text class="pass" x="634" y="270">✓ an active firewall with a connected</text>
+  <text class="pass" x="634" y="290">   uplink to an active router</text>
+  <text class="fail" x="634" y="320">✗ both routers of the pair down</text>
+  <text class="small" x="634" y="380">Tonight's state: planned cables and</text>
+  <text class="small" x="634" y="398">firewalls in maintenance do not count.</text>
+</svg>

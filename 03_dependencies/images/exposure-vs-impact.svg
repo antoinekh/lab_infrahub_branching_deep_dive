@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-label="Exposure is not impact. Left: rtr-par-01 is in maintenance. The 6 par applications are exposed, because they are connected to it, but none is impacted: every firewall keeps its uplink to rtr-par-02, thanks to the dual-homing rule. Right: rtr-par-02 is in maintenance too. The same 6 applications are now impacted, and the application_isolation check blocks the change.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .node rect { stroke-width: 1.5; }
+    .node text { fill: #000; font-size: 13px; }
+    .blue rect { fill: #dbeafe; stroke: #2563eb; }
+    .amber rect { fill: #fde7c8; stroke: #c77700; }
+    .slate rect { fill: #f1f5f9; stroke: #64748b; }
+    .green rect { fill: #dcfce7; stroke: #16a34a; }
+    .red rect { fill: #fee2e2; stroke: #dc2626; }
+    .panel { fill: rgba(0, 0, 0, 0.035); stroke: none; }
+    .ok { fill: none; stroke: #16a34a; stroke-width: 2; }
+    .off { fill: none; stroke: rgba(0, 0, 0, 0.3); stroke-width: 2; stroke-dasharray: 6 4; }
+    text.pass { fill: #16a34a; font-weight: bold; }
+    text.fail { fill: #dc2626; font-weight: bold; }
+    text.big { font-size: 22px; font-weight: bold; }
+  </style>
+  <rect width="920" height="330" fill="#ffffff"/>
+
+  <rect class="panel" x="10" y="10" width="445" height="310" rx="10"/>
+  <text x="26" y="40" font-weight="bold">rtr-par-01 in maintenance</text>
+  <g class="node amber"><rect x="60" y="65" width="120" height="40" rx="8"/><text class="num" x="120" y="90" text-anchor="middle">rtr-par-01</text></g>
+  <g class="node blue"><rect x="280" y="65" width="120" height="40" rx="8"/><text class="num" x="340" y="90" text-anchor="middle">rtr-par-02</text></g>
+  <g class="node slate"><rect x="160" y="160" width="140" height="40" rx="8"/><text x="230" y="185" text-anchor="middle">3 par firewalls</text></g>
+  <g class="node green"><rect x="160" y="225" width="140" height="40" rx="8"/><text x="230" y="250" text-anchor="middle">6 applications</text></g>
+  <path class="off" d="M200,160 L130,105"/>
+  <path class="ok" d="M260,160 L330,105"/>
+  <path class="ok" d="M230,200 V225"/>
+  <text class="big" x="26" y="300"><tspan fill="#c77700">6 exposed</tspan>, <tspan fill="#16a34a">0 impacted</tspan></text>
+
+  <rect class="panel" x="465" y="10" width="445" height="310" rx="10"/>
+  <text x="481" y="40" font-weight="bold">rtr-par-02 in maintenance too</text>
+  <g class="node amber"><rect x="515" y="65" width="120" height="40" rx="8"/><text class="num" x="575" y="90" text-anchor="middle">rtr-par-01</text></g>
+  <g class="node amber"><rect x="735" y="65" width="120" height="40" rx="8"/><text class="num" x="795" y="90" text-anchor="middle">rtr-par-02</text></g>
+  <g class="node slate"><rect x="615" y="160" width="140" height="40" rx="8"/><text x="685" y="185" text-anchor="middle">3 par firewalls</text></g>
+  <g class="node red"><rect x="615" y="225" width="140" height="40" rx="8"/><text x="685" y="250" text-anchor="middle">6 applications</text></g>
+  <path class="off" d="M655,160 L585,105"/>
+  <path class="off" d="M715,160 L785,105"/>
+  <path class="off" d="M685,200 V225"/>
+  <text class="big" x="481" y="300"><tspan fill="#c77700">6 exposed</tspan>, <tspan fill="#dc2626">6 impacted</tspan></text>
+</svg>

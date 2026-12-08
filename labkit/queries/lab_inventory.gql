@@ -1,0 +1,60 @@
+query lab_inventory {
+  DcimDevice(role__value: "core") {
+    edges {
+      node {
+        id
+        name { value }
+        status { value }
+        location { node { id } }
+      }
+    }
+  }
+  SecurityFirewall {
+    edges {
+      node {
+        id
+        name { value }
+        criticality { value }
+        status { value }
+        location { node { id } }
+        interfaces {
+          edges {
+            node {
+              id
+              ... on InterfacePhysical {
+                connector {
+                  node {
+                    ... on DcimCable {
+                      label { value }
+                      status { value }
+                      connected_endpoints {
+                        edges {
+                          node {
+                            id
+                            ... on DcimInterface {
+                              device { node { id } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  ServiceApplication {
+    edges {
+      node {
+        id
+        name { value }
+        criticality { value }
+        devices { edges { node { id } } }
+      }
+    }
+  }
+}
