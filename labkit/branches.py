@@ -6,6 +6,7 @@ from infrahub_sdk.exceptions import GraphQLError
 
 async def ensure_branch(client: InfrahubClient, name: str) -> None:
     branches = await client.branch.all()
+    # Idempotent, so any beat can start the demo; data only (no Git branch), and wait so the next call can use it.
     if name not in branches:
         await client.branch.create(branch_name=name, sync_with_git=False, wait_until_completion=True)
         print(f"branch {name} created")
@@ -13,6 +14,7 @@ async def ensure_branch(client: InfrahubClient, name: str) -> None:
 
 async def delete_branches(client: InfrahubClient, names: list[str]) -> None:
     branches = await client.branch.all()
+    # A missing branch is not an error, so a cleanup can run twice.
     for name in names:
         if name in branches:
             await client.branch.delete(name)
@@ -64,6 +66,7 @@ async def merge_proposed_change(client: InfrahubClient, branch: str) -> None:
             query="mutation Merge($id: String!) { CoreProposedChangeMerge(data: {id: $id}, wait_until_completion: true) { ok } }",
             variables={"id": proposed_change_id},
         )
+    # The refusal is the expected answer of the demo, not a crash: print the reason that Infrahub gives.
     except GraphQLError as error:
         print(f"merge of {branch} refused: {error.errors[0]['message']}")
         return

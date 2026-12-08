@@ -15,6 +15,7 @@ from labkit.branches import (
 FIREWALL_BRANCH = "add-fw-lys-r02"
 APPLICATION_BRANCH = "move-payments-01"
 NEW_FIREWALL = "fw-lys-r02"
+# The seed uses et-0/0/10 to et-0/0/12 for the three firewalls of a site: et-0/0/13 is free on every router.
 NEW_ROUTER_PORT = "et-0/0/13"
 APPLICATION = "payments-01"
 DEMO_BRANCHES = (FIREWALL_BRANCH, APPLICATION_BRANCH)
@@ -25,6 +26,7 @@ async def connect(client: InfrahubClient, firewall_port: str, router_name: str) 
     branch = FIREWALL_BRANCH
     firewall = await client.get(kind="SecurityFirewall", name__value=NEW_FIREWALL, branch=branch)
     router = await client.get(kind="DcimDevice", name__value=router_name, branch=branch)
+    # Upserts: the beat can run again, and fw-fix can reuse eth2 after fw-wrong-pair.
     ends: list[InfrahubNode] = []
     for device, port in ((firewall, firewall_port), (router, NEW_ROUTER_PORT)):
         interface = await client.create(
@@ -44,6 +46,7 @@ async def connect(client: InfrahubClient, firewall_port: str, router_name: str) 
 
 
 async def disconnect(client: InfrahubClient, router_name: str) -> None:
+    """Remove the cable and the router port, and keep the firewall port for the next cable."""
     branch = FIREWALL_BRANCH
     cable = await client.get(
         kind="DcimCable", label__value=f"{NEW_FIREWALL}--{router_name}", branch=branch, raise_when_missing=False
@@ -104,6 +107,7 @@ async def attach(client: InfrahubClient, firewall_names: list[str]) -> None:
         await client.get(kind="SecurityFirewall", name__value=name, branch=APPLICATION_BRANCH)
         for name in firewall_names
     ]
+    # Replace the whole list of devices, so each beat sets one exact attachment and can run in any order.
     await application.devices.fetch()
     for peer in list(application.devices.peers):
         application.devices.remove(peer.id)
@@ -130,6 +134,7 @@ async def app_fix(client: InfrahubClient) -> None:
 
 async def propose(client: InfrahubClient) -> None:
     """open a proposed change for each demo branch that exists"""
+    # Only for the branches that the beats created so far: a proposed change needs a source branch.
     branches = await client.branch.all()
     for branch, name in (
         (FIREWALL_BRANCH, "Add restricted firewall fw-lys-r02"),

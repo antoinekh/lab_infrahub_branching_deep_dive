@@ -22,6 +22,7 @@ PROBE_TIMEOUT_SECONDS = 120
 STALE_AFTER = datetime.timedelta(minutes=10)
 
 
+# The exit status of the script: preflight.sh restarts the task workers on 3, then runs the check once more.
 class Outcome(Enum):
     READY = 0
     FAILED = 1
@@ -67,6 +68,7 @@ async def cancel(http: httpx.AsyncClient, run: FlowRun) -> None:
 
 
 async def wait_for_pool(http: httpx.AsyncClient) -> bool:
+    """The pool reads READY only once a worker has registered with Prefect after its start."""
     deadline = time.monotonic() + POOL_READY_TIMEOUT_SECONDS
     while True:
         status = (await prefect(http, f"/work_pools/{WORK_POOL}"))["status"]
@@ -100,6 +102,7 @@ async def clear_telemetry(http: httpx.AsyncClient) -> bool:
 
 
 async def clear_stale_runs(http: httpx.AsyncClient) -> None:
+    """A run queued for a long time holds a concurrency slot of its deployment, so the next runs of that flow wait for ever."""
     cutoff = (datetime.datetime.now(datetime.UTC) - STALE_AFTER).isoformat()
     stale = await flow_runs(
         http, {"state": {"type": {"any_": ["PENDING"]}}, "expected_start_time": {"before_": cutoff}}
@@ -131,6 +134,7 @@ async def probe() -> bool:
 
 
 async def main() -> Outcome:
+    # Prefect has no host port: the script runs in a task-worker container, which reaches the task manager directly.
     async with httpx.AsyncClient(base_url=PREFECT_API, timeout=30) as http:
         pool_ready = await wait_for_pool(http)
         await pause_telemetry(http)

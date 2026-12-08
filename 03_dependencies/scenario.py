@@ -11,6 +11,7 @@ BRANCH = "maint-rtr-par-01"
 async def set_maintenance(client: InfrahubClient, router_name: str) -> None:
     await ensure_branch(client, BRANCH)
     router = await client.get(kind="DcimDevice", name__value=router_name, branch=BRANCH)
+    # Only the status changes: the traversal still goes through the router, and only a rule that reads the status sees it.
     router.status.value = "maintenance"
     await router.save()
     print(f"{BRANCH}: {router_name} in maintenance")

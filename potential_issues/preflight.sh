@@ -24,7 +24,7 @@ Exit status: 0 ready, 1 not ready.
 
 Example:
   WEB_CONCURRENCY=1 INFRAHUB_TASK_WORKER_REPLICAS=2 docker compose -p infrahub-talk up -d --wait
-  ./issue_solution/preflight.sh
+  ./potential_issues/preflight.sh
 USAGE
 }
 
@@ -45,7 +45,7 @@ fi
 cd "$(dirname "$0")/.."
 
 check() {
-  ./run.sh python /lab/issue_solution/preflight.py 2>&1 | grep -v '^ Container '
+  ./run.sh python /lab/potential_issues/preflight.py 2>&1 | grep -v '^ Container '
   return "${PIPESTATUS[0]}"
 }
 
@@ -65,5 +65,5 @@ if (( status == 0 )); then
   step "Ready"
   exit 0
 fi
-step "Not ready (status $status): see issue_solution/README.md"
+step "Not ready (status $status): see potential_issues/README.md"
 exit 1

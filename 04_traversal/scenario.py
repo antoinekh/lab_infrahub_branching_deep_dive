@@ -17,6 +17,7 @@ async def incident(client: InfrahubClient) -> None:
         interface = await client.get(
             kind="InterfacePhysical", device__name__value=device, name__value=port, branch=BRANCH
         )
+        # Both ends, as an operator records a link down; Path mode ignores statuses, so it still finds the path.
         interface.status.value = "disabled"
         await interface.save()
         print(f"{BRANCH}: {device} {port} disabled")

@@ -10,7 +10,9 @@ from enum import Enum
 from infrahub_sdk import Config, InfrahubClient
 from infrahub_sdk.node import InfrahubNode
 
+# Short city codes keep the object names readable on stage; past 10 sites, the names repeat with a number.
 SITE_NAMES = ["par", "lys", "mrs", "bdx", "lil", "nte", "stg", "tls", "nce", "ren"]
+# Fixed port names per role, so a reader can tell from the name alone where a cable goes.
 PAIR_LINK_PORT = "et-0/0/0"
 NEXT_SITE_PORT = "et-0/0/1"
 PREVIOUS_SITE_PORT = "et-0/0/2"
@@ -23,6 +25,7 @@ class Criticality(Enum):
     RESTRICTED = "restricted"
 
 
+# One level per criticality: its firewall, the router port that firewall uses, and its two applications.
 @dataclass(frozen=True)
 class Level:
     criticality: Criticality
@@ -33,6 +36,7 @@ class Level:
 
 
 LEVELS = (
+    # Each level has its own router port, so the three firewalls of a site never share an interface.
     Level(Criticality.NON_PROD, "np01", "et-0/0/10", 1, ("staging", "sandbox")),
     Level(Criticality.PROD, "p01", "et-0/0/11", 2, ("webshop", "crm")),
     Level(Criticality.RESTRICTED, "r01", "et-0/0/12", 3, ("payments", "cardvault")),
@@ -91,18 +95,22 @@ def firewall_links(site: Site) -> list[Link]:
 
 
 async def save_all(client: InfrahubClient, nodes: list[InfrahubNode]) -> None:
+    """Save the nodes in parallel; an upsert finds an existing object by its unique attributes, so a second run changes nothing."""
     batch = await client.create_batch()
     for node in nodes:
         batch.add(task=node.save, node=node, allow_upsert=True)
+    # The batch runs only while it is read: an empty loop waits for every save.
     async for _ in batch.execute():
         pass
 
 
 async def main(sites_count: int, branch: str) -> None:
+    # Every create and save of this run goes to this branch, without a branch argument on each call.
     client = InfrahubClient(config=Config(default_branch=branch))
     sites = [Site(index=index, name=site_name(index)) for index in range(sites_count)]
     started = time.monotonic()
 
+    # One kind at a time, in dependency order: a relationship needs the peer saved first (site, device, interface, cable).
     locations = {site.name: await client.create(kind="LocationSite", name=site.name) for site in sites}
     await save_all(client, list(locations.values()))
 
@@ -124,6 +132,7 @@ async def main(sites_count: int, branch: str) -> None:
     await save_all(client, list(devices.values()))
 
     links = backbone_links(sites) + [link for site in sites for link in firewall_links(site)]
+    # Keyed by (device, port): the cables below take both ends from here.
     interfaces: dict[tuple[str, str], InfrahubNode] = {}
     for link in links:
         for device, port in ((link.a_device, link.a_port), (link.b_device, link.b_port)):
@@ -152,7 +161,9 @@ async def main(sites_count: int, branch: str) -> None:
                         kind="ServiceApplication",
                         name=f"{base}-{site.index + 1:02d}",
                         criticality=level.criticality.value,
+                        # 10.<site>.<level>.<host>: the address alone tells the site and the criticality.
                         service_ip=f"10.{site.index + 1}.{level.ip_octet}.{host}/32",
+                        # Behind the firewall of its own level: the seed passes every check of step 2.
                         devices=[devices[firewall_name(site, level)]],
                     )
                 )

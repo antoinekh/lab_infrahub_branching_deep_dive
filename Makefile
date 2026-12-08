@@ -38,12 +38,14 @@ help: ## Show this help
 ##@ The stack
 setup: up load_schema seed push_checks ## Everything before the first demo: start, schemas, data, checks (about 4 min)
 
+# Laptop sizing: 1 API worker instead of 4, and 2 task workers so that a hung flow run blocks only one of them.
+# Set both on every start, also by hand: without them, compose goes back to 4 API workers. Use the defaults to measure.
 up: ## Start the stack with the laptop sizing, then run the preflight check
 	WEB_CONCURRENCY=1 INFRAHUB_TASK_WORKER_REPLICAS=2 $(COMPOSE) up -d --wait
-	./issue_solution/preflight.sh
+	./potential_issues/preflight.sh
 
 preflight: ## Check that the task workers take flows: after every start, before a demo
-	./issue_solution/preflight.sh
+	./potential_issues/preflight.sh
 
 down: ## Stop the stack, keep the data
 	$(COMPOSE) down

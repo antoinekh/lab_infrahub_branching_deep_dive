@@ -71,6 +71,7 @@ class ApplicationCriticality(InfrahubCheck):
                     application,
                     f"{application.name} to {router.name}: the path search was cut short, so the rule cannot be confirmed",
                 )
+            # The rule holds when one firewall on the path is at the level of the application or above.
             for path in result.paths:
                 firewalls = [
                     inventory.firewalls[hop.node.id] for hop in path.hops if hop.node.id in inventory.firewalls

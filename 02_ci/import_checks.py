@@ -8,7 +8,9 @@ from datetime import UTC, datetime, timedelta
 from infrahub_sdk import InfrahubClient
 
 REPOSITORY = "network-checks"
+# The address inside the Docker network: Infrahub pulls from Gitea, not from the host.
 LOCATION = "http://gitea:3000/lab/network-checks.git"
+# The import is done only when each check definition exists: the sync status alone reads in-sync too early.
 CHECKS = {"firewall_dual_homing", "application_criticality", "application_isolation"}
 IMPORT_TIMEOUT_SECONDS = 180
 POLL_SECONDS = 2
@@ -46,9 +48,11 @@ async def main(commit: str) -> None:
     moved_at: datetime | None = None
     repository = await client.get(kind="CoreReadOnlyRepository", name__value=REPOSITORY, raise_when_missing=False)
     if repository is None:
+        # Read-only: Infrahub only reads the checks, and never pushes to the repository.
         repository = await client.create(kind="CoreReadOnlyRepository", name=REPOSITORY, location=LOCATION, ref="main")
         await repository.save()
         print(f"{REPOSITORY}: added on {LOCATION}")
+    # A read-only repository stays on its commit: setting the new commit is what makes Infrahub import it.
     elif repository.commit.value != commit:
         # Containers share the host clock; the margin absorbs the rounding of task timestamps.
         moved_at = datetime.now(UTC) - timedelta(seconds=2)

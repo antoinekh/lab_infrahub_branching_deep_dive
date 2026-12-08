@@ -12,16 +12,19 @@ MAIN_DESCRIPTION = "core router of par, odd plane"
 # The default name of branch_cost.py, left behind when it runs without --delete.
 COST_BRANCH = "cost-demo"
 
+# The diff is computed on demand: a proposed change, a rebase or a merge triggers it, and this mutation does it directly.
 DIFF_UPDATE = """
 mutation DiffUpdate($branch: String!) {
   DiffUpdate(data: {branch: $branch}, wait_until_completion: true) { ok }
 }
 """
+# A branch is one Branch node in Neo4j; its properties say from which branch and from which time it reads.
 BRANCH_NODE = """
 MATCH (b:Branch {name: $branch})
 RETURN b.branched_from AS branched_from, b.origin_branch AS origin_branch, b.hierarchy_level AS level,
        [(b)-[r]-(peer) | type(r) + " -> " + labels(peer)[0]] AS relationships
 """
+# Every relationship that the branch wrote carries its name: this counts what the branch added, by type.
 BRANCH_RELATIONSHIPS = """
 MATCH ()-[r {branch: $branch}]->()
 RETURN type(r) AS relationship_type, count(*) AS count ORDER BY relationship_type
@@ -40,6 +43,7 @@ def counts(rows: list[dict], key: str) -> str:
     return ", ".join(f"{row[key]} {row['count']}" for row in rows) or "none"
 
 
+# branched_from is the time the branch reads main at: printed by each beat that depends on it.
 async def show_branch(client: InfrahubClient) -> None:
     branch = await client.branch.get(BRANCH)
     print(f"{BRANCH}: branched_from {branch.branched_from}")
@@ -55,6 +59,7 @@ async def edit(client: InfrahubClient) -> None:
     """rtr-par-01 in maintenance, on the branch only"""
     await ensure_branch(client, BRANCH)
     router = await client.get(kind="DcimDevice", name__value=ROUTER, branch=BRANCH)
+    # One attribute changed on the branch: Infrahub adds one relationship, it copies nothing.
     router.status.value = "maintenance"
     await router.save()
     print(f"{BRANCH}: {ROUTER} status maintenance")
@@ -62,6 +67,7 @@ async def edit(client: InfrahubClient) -> None:
 
 async def main_moves(client: InfrahubClient) -> None:
     """a description set on main, after the branch was created"""
+    # A change on main after branched_from: the branch does not see it until a rebase.
     router = await client.get(kind="DcimDevice", name__value=ROUTER, branch="main")
     router.description.value = MAIN_DESCRIPTION
     await router.save()
@@ -114,6 +120,7 @@ async def rebase(client: InfrahubClient) -> None:
 
 async def merge(client: InfrahubClient) -> None:
     """merge the branch into main, without a proposed change: the latest branch value wins"""
+    # A direct merge runs no check; step 2 merges through a proposed change instead.
     await client.branch.merge(BRANCH)
     print(f"{BRANCH}: merged into main")
     await compare(client)
@@ -122,6 +129,7 @@ async def merge(client: InfrahubClient) -> None:
 async def cleanup(client: InfrahubClient) -> None:
     """delete the branches of this step, put rtr-par-01 on main back as seeded"""
     await delete_branches(client, [BRANCH, COST_BRANCH])
+    # The merge and main-moves beats changed main itself, and deleting the branch does not undo that.
     router = await client.get(kind="DcimDevice", name__value=ROUTER, branch="main")
     if router.status.value != "active" or router.description.value:
         router.status.value = "active"

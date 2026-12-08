@@ -10,18 +10,11 @@ It builds on two blog posts and their lab, which hold the full measurements:
 
 ## Words
 
-The graph has two sets of names for the same things. This lab uses the Neo4j names:
-
-| Neo4j (this lab) | Graph theory, and the Infrahub database code |
-| --- | --- |
-| node | vertex |
-| relationship | edge |
-
-Infrahub also uses these two words for its own data, so the lab keeps them apart:
-
-- **`Node`** (in backticks) is a Neo4j label: the node of an object, such as `rtr-par-01`.
-- **`Relationship`** (in backticks) is a Neo4j label: the node in the middle of a link.
-- A **link** is one Infrahub schema relationship between two objects, for example an application and its firewall. Neo4j stores it as one `Relationship` node, with one `IS_RELATED` relationship from each object.
+| This lab says | Also called | Meaning |
+| --- | --- | --- |
+| node | vertex | A point of the Neo4j graph |
+| relationship | edge | A connection between two nodes of the Neo4j graph |
+| link | relationship, in the Infrahub schema and UI | A connection between two objects, for example an application and its firewall |
 
 ## The story
 
@@ -59,16 +52,15 @@ Infrahub also uses these two words for its own data, so the lab keeps them apart
 
 ## Quickstart
 
+Every command of this lab is a `make` target. Run `make` to list them; the [Makefile](Makefile) shows the command behind each one.
+
 ```bash
 make setup
 ```
 
-`make setup` runs `make up` (start the stack with the laptop sizing, then the preflight check), `make load_schema`, `make seed` and `make push_checks`. Run `make` to list every target: each one prints the command it runs.
+`make setup` runs `make up` (start the stack with the laptop sizing, then the [preflight check](potential_issues/README.md)), `make load_schema`, `make seed` and `make push_checks`.
 
 Then open `http://localhost:8000` (`admin` / `infrahub`) and follow the steps in order. [00_setup](00_setup/README.md) explains each command.
-
-> [!IMPORTANT]
-> Run `make preflight` after every start (`make up` runs it for you), and before a live demo. When the stack was stopped over a night, the late flow runs of the night start with it, and one of them can block a task worker: then branch operations, diffs and checks wait for ever. The script clears them, restarts the workers when needed, and proves with a probe branch that flows run. Before a stream, test the real case once: stop the stack over a night, start it, run the script, then run the demo beats. See [issue_solution](issue_solution/README.md).
 
 > [!TIP]
 > Port 8000 already taken? Start with `INFRAHUB_PORT=8001 make up`, and open `http://localhost:8001`. `run.sh` talks to the server inside the Docker network, so it does not change.
@@ -91,7 +83,10 @@ Where it stops:
 - **The Community edition.** No enforced approvals, no clustering, one CPU core for Neo4j. See the first post for the full list.
 
 > [!NOTE]
-> **1.12.3 makes the life of a branch much cheaper on a large graph.** Two OpsMill pull requests, merged on 2026-11-24 and shipped in [1.12.3](https://github.com/opsmill/infrahub/releases/tag/infrahub-v1.12.3), make the branch operations read only the changed data, not data in proportion to the whole graph. Neither adds an index or a migration.
+> <details>
+> <summary><b>1.12.3 makes the life of a branch much cheaper on a large graph.</b></summary>
+>
+> Two OpsMill pull requests, merged on 2026-11-24 and shipped in [1.12.3](https://github.com/opsmill/infrahub/releases/tag/infrahub-v1.12.3), make the branch operations read only the changed data, not data in proportion to the whole graph. Neither adds an index or a migration.
 >
 > - [#11709](https://github.com/opsmill/infrahub/pull/11709): the rebase, the merge checks and the diff update. It closes [#11705](https://github.com/opsmill/infrahub/issues/11705) (rebase time grows with the size of the graph).
 > - [#11712](https://github.com/opsmill/infrahub/pull/11712): the four bulk merge queries, which still scanned a whole label after #11709 and took about 11 s of a 13 s merge. They now read the relationships of the merged branch through the branch index.
@@ -116,6 +111,8 @@ Where it stops:
 > - [#10812](https://github.com/opsmill/infrahub/issues/10812): refreshing a large branch diff from the UI times out, and the computed diff is lost.
 >
 > The direction is clear: the cost of a rebase, a diff or a merge must follow the size of the change, not the size of the graph. The merge figures of the first post come from 1.11.9, before this work, and this lab does not measure merges at that scale.
+>
+> </details>
 
 ## Reset
 
@@ -123,11 +120,9 @@ Each step has a `cleanup` command that deletes its branches. To start from zero:
 
 ```bash
 make reset
-make setup
+make setup   # then log out and in again in the browser: mandatory
 ```
-
-`make setup` runs again (about 4 minutes once the images are pulled). Log out and in again in the browser: the old session points to an account that no longer exists ("Unable to find the node ... CoreGenericAccount").
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE). The files in `00_setup/schemas/library/` are an unmodified copy of the OpsMill schema library, also under Apache 2.0: see [their notice](00_setup/schemas/library/NOTICE.md).
+Apache 2.0 ([LICENSE](LICENSE)). `00_setup/schemas/library/` is a copy of the OpsMill schema library, also Apache 2.0 ([NOTICE](00_setup/schemas/library/NOTICE.md)).

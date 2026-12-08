@@ -11,6 +11,7 @@ UPLINK_CABLE_STATUSES = {"connected", "planned"}
 
 
 class FirewallDualHoming(InfrahubCheck):
+    # Infrahub runs this query on the branch of the proposed change and gives the result to validate().
     query = "lab_inventory"
     timeout = 300
 
@@ -30,6 +31,7 @@ class FirewallDualHoming(InfrahubCheck):
                 )
                 continue
             planned = sum(uplink.cable_status == "planned" for uplink in uplinks)
+            # A pass that still deserves a look: an information message shows in the Checks tab without a failure.
             if planned:
                 self.log_info(
                     message=f"{firewall.name}: {len(uplinks)} uplinks ({planned} planned)",

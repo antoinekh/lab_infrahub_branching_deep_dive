@@ -1,6 +1,9 @@
-# Issue solution
+# Potential issues
 
 Known issues of the lab stack that stop branch operations during a demo, and the check that clears them before you start.
+
+> [!IMPORTANT]
+> Run `make preflight` after every start (`make up` runs it for you), and before a live demo. When the stack was stopped over a night, the late flow runs of the night start with it, and one of them can block a task worker: then branch operations, diffs and checks wait for ever. The script clears them, restarts the workers when needed, and proves with a probe branch that flows run.
 
 ## The check
 
@@ -8,7 +11,7 @@ Known issues of the lab stack that stop branch operations during a demo, and the
 make preflight
 ```
 
-`make up` runs it after every start; run it again before a live demo. It runs `preflight.py` in a one-off task-worker container:
+It runs `preflight.py` in a one-off task-worker container:
 
 1. waits up to 90 s for the work pool `infrahub-worker` of the task workers to read `READY`;
 2. pauses the schedule of the telemetry flow, and cancels every telemetry flow run that runs or is late (issue 1);

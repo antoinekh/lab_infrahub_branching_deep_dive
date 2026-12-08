@@ -11,6 +11,7 @@ Beat = Callable[[InfrahubClient], Awaitable[None]]
 
 def run_beats(description: str, beats: dict[str, Beat]) -> None:
     """Run the beat named on the command line: each beat is one step of a live demo, done by script."""
+    # The docstring of each beat is its help line, so --help lists the beats with no other text to keep in sync.
     epilog = "beats:\n" + "\n".join(f"  {name:<14} {beat.__doc__}" for name, beat in beats.items())
     parser = argparse.ArgumentParser(
         description=description, epilog=epilog, formatter_class=argparse.RawDescriptionHelpFormatter

@@ -29,9 +29,6 @@ make up
 make info
 ```
 
-- `make up` runs `WEB_CONCURRENCY=1 INFRAHUB_TASK_WORKER_REPLICAS=2 docker compose -p infrahub-talk up -d --wait`, then `issue_solution/preflight.sh`.
-- `WEB_CONCURRENCY=1` sizes the stack for a laptop: 1 API worker instead of 4. `INFRAHUB_TASK_WORKER_REPLICAS=2` keeps the 2 task workers of the release file: a flow run that hangs then blocks one worker, not every flow (see [issue_solution](../issue_solution/README.md)). `make up` sets both on every start; set them too when you start the stack by hand: compose reads them each time, and without them the override keeps 2 task workers but the server goes back to 4 API workers. Use the defaults for a measurement.
-- `make preflight` checks that the task workers take flows. `make up` runs it; run it again before a demo.
 - UI: `http://localhost:8000` (`admin` / `infrahub`). Neo4j Browser: `http://localhost:7474` (`neo4j` / `admin`). Gitea: `http://localhost:3000` (`lab` / `labpassword1`, created in step 2).
 - `make info` runs `infrahubctl info`, which must print `Infrahub Version: 1.12.3` and a green connection status.
 

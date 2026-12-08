@@ -11,6 +11,7 @@ from typing import Any
 CABLE_PATH_EXCLUDED_NAMESPACES = ["Location"]
 
 
+# The order of the members is the order of the levels: a firewall protects every level up to its own.
 class Criticality(Enum):
     NON_PROD = "non_prod"
     PROD = "prod"
@@ -64,6 +65,7 @@ class Inventory:
         """The core routers of the firewall's own site: the pair it must be dual-homed to."""
         return sorted(
             (router for router in self.routers.values() if router.location_id == firewall.location_id),
+            # Sorted by name, so a check can compare it with the sorted names of the uplinks.
             key=lambda router: router.name,
         )
 
@@ -88,6 +90,7 @@ def _uplinks(firewall: dict[str, Any], routers: dict[str, Router]) -> list[Uplin
 
 
 def parse_inventory(data: dict[str, Any]) -> Inventory:
+    """Turn the GraphQL answer into dataclasses, keyed by id, because relationships in the answer point to ids."""
     routers = {
         edge["node"]["id"]: Router(
             id=edge["node"]["id"],

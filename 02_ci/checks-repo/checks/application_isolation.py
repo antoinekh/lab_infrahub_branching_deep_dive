@@ -14,6 +14,7 @@ class ApplicationIsolation(InfrahubCheck):
     def validate(self, data: dict[str, Any]) -> None:
         inventory = parse_inventory(data)
         for application in inventory.applications:
+            # One error per application, linked to it, so the Checks tab names each isolated application.
             if not is_reachable(application, inventory):
                 self.log_error(
                     message=f"{application.name}: isolated, no active firewall with a connected uplink to an active router",

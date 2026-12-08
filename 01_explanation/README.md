@@ -80,7 +80,7 @@ A merge is not one database transaction. It takes a global lock, so merges and r
 
 ### Not all data is branched
 
-Each kind of the schema has a branch support mode:
+Each kind of the schema has a branch support mode ([Infrahub docs: Branch awareness](https://docs.infrahub.app/schema/branch-awareness)):
 
 - **aware**, the default for your data: the model above.
 - **agnostic**: stored once on the global branch (`-global-`) and seen by every branch at once. Accounts, tokens and resource pool reservations work this way, so two branches cannot take the same IP address from a pool.

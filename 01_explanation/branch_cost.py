@@ -11,8 +11,10 @@ from labkit.graph import graph_size
 
 async def main(name: str, delete: bool) -> None:
     client = InfrahubClient()
+    # Counted in Neo4j before and after: the difference is what the branch itself adds to the graph.
     before = await graph_size()
 
+    # The time seen by a client, including the flow that the task worker runs for the create.
     started = time.monotonic()
     await client.branch.create(branch_name=name, sync_with_git=False, wait_until_completion=True)
     created_in = time.monotonic() - started
@@ -23,6 +25,7 @@ async def main(name: str, delete: bool) -> None:
         f"(graph before: {before.nodes:,} nodes, {before.relationships:,} relationships)"
     )
 
+    # A delete is timed too, because it costs more than a create (see step 1).
     if delete:
         started = time.monotonic()
         await client.branch.delete(name)
