@@ -36,7 +36,7 @@ async def open_proposed_change(client: InfrahubClient, branch: str, name: str) -
     print(f"proposed change opened for {branch}: {name}")
 
 
-async def open_proposed_change_id(client: InfrahubClient, branch: str) -> str | None:
+async def _open_proposed_change_id(client: InfrahubClient, branch: str) -> str | None:
     existing = await client.filters(kind="CoreProposedChange", source_branch__value=branch, state__value="open")
     if not existing:
         print(f"no open proposed change for {branch}")
@@ -46,7 +46,7 @@ async def open_proposed_change_id(client: InfrahubClient, branch: str) -> str | 
 
 async def retry_proposed_change_checks(client: InfrahubClient, branch: str) -> None:
     """Run every validator of the open proposed change again: an edit on the branch does not."""
-    proposed_change_id = await open_proposed_change_id(client, branch)
+    proposed_change_id = await _open_proposed_change_id(client, branch)
     if proposed_change_id is None:
         return
     await client.execute_graphql(
@@ -58,7 +58,7 @@ async def retry_proposed_change_checks(client: InfrahubClient, branch: str) -> N
 
 async def merge_proposed_change(client: InfrahubClient, branch: str) -> None:
     """Merge the open proposed change; Infrahub refuses it while a check fails."""
-    proposed_change_id = await open_proposed_change_id(client, branch)
+    proposed_change_id = await _open_proposed_change_id(client, branch)
     if proposed_change_id is None:
         return
     try:

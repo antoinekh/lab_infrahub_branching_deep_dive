@@ -21,7 +21,7 @@ It builds on two blog posts and their lab, which hold the full measurements:
 | Step | Question | Infrahub feature | Where it stops |
 | --- | --- | --- | --- |
 | [00_setup](00_setup/README.md) | What do we model? | Schema library, schema extensions, SDK upserts | The library is a starting point: its relationships decide what the traversal can see |
-| [01_explanation](01_explanation/README.md) | What is a branch in the graph? | Versioned relationships, `branched_from`, rebase, merge, time travel | A branch does not see `main` move until a rebase; merges run one at a time |
+| [01_branching](01_branching/README.md) | What is a branch in the graph? | Versioned relationships, `branched_from`, rebase, merge, time travel | A branch does not see `main` move until a rebase; merges run one at a time |
 | [02_ci](02_ci/README.md) | Can a rule block a bad change before it reaches `main`? | Branches, proposed changes, Python checks in a Git repository | A rule checks only what it encodes: a planned cable passes the redundancy rule |
 | [03_dependencies](03_dependencies/README.md) | A router goes into maintenance: which applications are touched? | Graph Traversal, Dependencies mode, on a branch | Exposure is not impact; Dependencies mode cannot exclude the site shortcut |
 | [04_traversal](04_traversal/README.md) | Two applications cannot talk: what is between them? | Graph Traversal, Path mode | Traversal follows relationships, not attribute values: a disabled link is still a path |

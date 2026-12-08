@@ -1,6 +1,6 @@
 # 02 CI
 
-Let three Python checks gate the proposed change of a branch, like CI on a merge request: a firewall that is not dual-homed to its router pair, and an application moved behind a weaker firewall, never reach `main`. [Step 1](../01_explanation/README.md) explains what a branch is in the graph and what a merge does.
+Let three Python checks gate the proposed change of a branch, like CI on a merge request: a firewall that is not dual-homed to its router pair, and an application moved behind a weaker firewall, never reach `main`. [Step 1](../01_branching/README.md) explains what a branch is in the graph and what a merge does.
 
 ## The idea
 
@@ -111,22 +111,6 @@ move-payments-01 merged into main
 8. **The hurried move.** Attach it to both firewalls (`app-hurried`): the path through `fw-par-r01` is fine, but the path through `fw-par-p01` still fails. Here both paths have 5 hops, so a shortest-paths search would see this one too. The check still reads every path, because a weak path can be longer than a good one: with shortest paths only, a restricted application with a 5-hop path through its own firewall and a 7-hop path through a prod firewall would pass.
 9. **Fix:** `fw-par-r01` only (`app-fix`), Retry all (`retry`): every check passes, and the merge goes through (`merge`).
 
-## Global or targeted checks
-
-This lab uses **global** checks: `.infrahub.yml` gives no `targets`, so each check runs once per proposed change, reads the whole inventory with one query, and reports each faulty object with `log_error(object_id=...)`.
-
-A **targeted** check adds `targets: <group>` and `parameters:` to its definition. Infrahub then runs it once for each member of the group, with that member's values as query variables, and shows one result per object.
-
-| | Global | Targeted |
-| --- | --- | --- |
-| Runs | once per proposed change | once per member of a group |
-| Query | the whole inventory | one object, through query variables |
-| Results | one check, many messages | one result per object |
-| Needs | nothing | a group, kept up to date (by hand, or by a generator) |
-| Fits | rules across objects (a pair, every path, a total) | rules on one object at a time, on large inventories |
-
-Both rules here compare objects with each other (a firewall with its pair, an application with every path), and the inventory is small, so global checks are the simpler choice. On thousands of firewalls, a targeted check per firewall spreads the work over the task workers and keeps each result short.
-
 ## What it proves, where it stops
 
 - **CI on data works like CI on code.** A rule written once in Python blocks the merge and points to the faulty object and path. No reviewer has to remember the pairing rule.
@@ -136,7 +120,7 @@ Both rules here compare objects with each other (a firewall with its pair, an ap
 <details>
 <summary><h2>Timings</h2></summary>
 
-Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker), two proposed changes running at the same time. Plain observations, not a benchmark.
+Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker, measured before the lab moved to 2 task workers), two proposed changes running at the same time. Plain observations, not a benchmark.
 
 | Step | Time |
 | --- | --- |
@@ -154,6 +138,19 @@ Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker), two propose
 
 - **Relative imports inside a checks repository.** Infrahub imports a check as `commits.<sha>.checks.<file>`, so `from checks.inventory import ...` fails on the worker with `No module named 'checks'`, while `infrahubctl check` works locally. Use a relative import: `from .inventory import parse_inventory`.
 - **One query, several checks.** Two check definitions can name the same query; a shared module (`checks/inventory.py`) keeps the parsing in one place.
+- **Global or targeted checks.** This lab uses **global** checks: `.infrahub.yml` gives no `targets`, so each check runs once per proposed change, reads the whole inventory with one query, and reports each faulty object with `log_error(object_id=...)`.
+
+  A **targeted** check adds `targets: <group>` and `parameters:` to its definition. Infrahub then runs it once for each member of the group, with that member's values as query variables, and shows one result per object.
+
+  | | Global | Targeted |
+  | --- | --- | --- |
+  | Runs | once per proposed change | once per member of a group |
+  | Query | the whole inventory | one object, through query variables |
+  | Results | one check, many messages | one result per object |
+  | Needs | nothing | a group, kept up to date (by hand, or by a generator) |
+  | Fits | rules across objects (a pair, every path, a total) | rules on one object at a time, on large inventories |
+
+  Both rules here compare objects with each other (a firewall with its pair, an application with every path), and the inventory is small, so global checks are the simpler choice. On thousands of firewalls, a targeted check per firewall spreads the work over the task workers and keeps each result short.
 - **Size the timeouts.** The first traversal queries on a fresh branch are slow (the first call took 25 s here). Two timeouts apply: `timeout = 300` on the check class limits the whole run (default 60 s), and `INFRAHUB_TIMEOUT` on the task worker limits each SDK call inside the check (60 s in the release file, 300 s in the lab override).
 - **Information messages.** `log_info()` does not fail the check, but it is stored with the result and shown in the Checks tab (yellow border): a good place for "passed, but look at this".
 - **The Checks tab does not refresh by itself** in 1.12.3. Reload the page to see the new results.

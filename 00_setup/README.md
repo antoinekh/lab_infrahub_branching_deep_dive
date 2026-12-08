@@ -1,4 +1,4 @@
-# 01 Setup
+# 00 Setup
 
 Start Infrahub 1.12.3, load the OpsMill schema library and a small lab extension, and seed a backbone of router pairs, firewalls and applications.
 
@@ -126,6 +126,6 @@ It prints `sites=3 routers=6 firewalls=9 applications=18 cables=25`. The script 
 
   ![The attributes of rtr-par-01 in Neo4j Browser](images/01-cypher-device-attributes.png)
 
-  `rtr-par-01` is 1 node, 9 attributes (`name`, `role`, `status`, `display_label`, `human_friendly_id`, ...) and 6 links (5 interfaces and its site). The Cypher queries of this lab read `main` as it is now, and only read: on a branch, Infrahub combines the relationships of `main` before `branched_from` with the relationships of the branch and keeps the newest one, which GraphQL does for you ([step 1](../01_explanation/README.md) shows it on a branch). Never write to Neo4j directly.
+  `rtr-par-01` is 1 node, 9 attributes (`name`, `role`, `status`, `display_label`, `human_friendly_id`, ...) and 6 links (5 interfaces and its site). The Cypher queries of this lab read `main` as it is now, and only read: on a branch, Infrahub combines the relationships of `main` before `branched_from` with the relationships of the branch and keeps the newest one, which GraphQL does for you ([step 1](../01_branching/README.md) shows it on a branch). Never write to Neo4j directly.
 
 </details>

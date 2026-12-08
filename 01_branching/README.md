@@ -91,16 +91,16 @@ Each kind of the schema has a branch support mode ([Infrahub docs: Branch awaren
 ### The scenario
 
 ```bash
-make explanation                   # list the beats
-make explanation BEAT=branch       # branch demo-branching
-make explanation BEAT=edit         # rtr-par-01 in maintenance, on the branch only
-make explanation BEAT=main-moves   # a description set on main, after the branch was created
-make explanation BEAT=compare      # read rtr-par-01 on main and on the branch
-make explanation BEAT=diff         # compute and store the diff of the branch, then print the footprint
-make explanation BEAT=footprint    # what the branch adds: its Branch node, its relationships, its diff tree
-make explanation BEAT=rebase       # branched_from moves to now, the branch sees the description
-make explanation BEAT=merge        # merge into main, without a proposed change
-make explanation BEAT=cleanup      # delete the branch, put rtr-par-01 back as seeded
+make branching                   # list the beats
+make branching BEAT=branch       # branch demo-branching
+make branching BEAT=edit         # rtr-par-01 in maintenance, on the branch only
+make branching BEAT=main-moves   # a description set on main, after the branch was created
+make branching BEAT=compare      # read rtr-par-01 on main and on the branch
+make branching BEAT=diff         # compute and store the diff of the branch, then print the footprint
+make branching BEAT=footprint    # what the branch adds: its Branch node, its relationships, its diff tree
+make branching BEAT=rebase       # branched_from moves to now, the branch sees the description
+make branching BEAT=merge        # merge into main, without a proposed change
+make branching BEAT=cleanup      # delete the branch, put rtr-par-01 back as seeded
 ```
 
 `compare`, before the rebase:
@@ -127,7 +127,10 @@ graph: 26,225 nodes, 69,373 relationships
 
 The frozen diff trees come from earlier runs of `merge` and `cleanup` on `demo-branching`.
 
-### Read the relationships in Cypher
+<details>
+<summary><h3>Go deeper: Cypher and time travel</h3></summary>
+
+#### Read the relationships in Cypher
 
 In Neo4j Browser (`http://localhost:7474`, `neo4j` / `admin`), or with `make cypher`. This query reads every relationship, of every branch and every time, so it shows the raw model:
 
@@ -180,7 +183,7 @@ RETURN type(r) AS relationship, count(*) AS relationships ORDER BY relationships
 
 ![The branches in Neo4j Browser: -global- and main at level 1, demo-branching at level 2](images/01-cypher-branches.png)
 
-### Read the footprint in Cypher
+#### Read the footprint in Cypher
 
 Run these in Neo4j Browser after `branch`, `edit` and `diff`. A query that returns a path (`RETURN p`) shows a graph view; the others return a table.
 
@@ -245,7 +248,7 @@ branch, tracking_id, until
 "add-fw-lys-r02", "frozen.18edd253-3c6a-a0ca-38e7-c51e9bb9b8db", "2026-12-03T18:44:11.170162Z"
 ```
 
-### Time travel
+#### Time travel
 
 Nothing is overwritten, so any read takes a point in time. `?at=` on the GraphQL endpoint reads `main` as it was:
 
@@ -260,6 +263,8 @@ at=2026-12-03T18:37:00Z  {"data":{"DcimDevice":{"edges":[{"node":{"status":{"val
 ```
 
 Use a time of your own run: the timestamps above come from the run of this README.
+
+</details>
 
 ### Branch cost
 
@@ -279,7 +284,7 @@ The counts come straight from Neo4j. Run it again after `make seed SITES=30` (60
 1. **Branch cost.** Run `branch_cost.py` without `--delete`, then show the new `Branch` node in Neo4j Browser. One node, one relationship, whatever the size of the graph.
 2. **The object in the graph.** Show `object-split.svg`, then run the first Cypher query on `main`: `rtr-par-01` is not one node, and every relationship carries `branch`, `from` and `to`.
 3. **An edit on a branch.** In the UI, create the branch `demo-branching` and set `rtr-par-01` to `maintenance` (or `branch`, then `edit`). Switch the branch selector to `main`: still `active`. Run the Cypher query: two `HAS_VALUE` relationships, one per branch.
-4. **What the branch really added.** Run `footprint`: one `Branch` node with its one relationship to `Root`, one relationship on the branch, no diff yet. Then `diff`: the diff tree appears, +5 nodes and +4 relationships. Show `branch-footprint.svg`, then the graph views of the [footprint queries](#read-the-footprint-in-cypher): the branches on `Root`, the two `HAS_VALUE` relationships, the diff tree.
+4. **What the branch really added.** Run `footprint`: one `Branch` node with its one relationship to `Root`, one relationship on the branch, no diff yet. Then `diff`: the diff tree appears, +5 nodes and +4 relationships. Show `branch-footprint.svg`, then the graph views of the footprint queries (in "Go deeper: Cypher and time travel"): the branches on `Root`, the two `HAS_VALUE` relationships, the diff tree.
 5. **Main moves on.** On `main`, set a description on `rtr-par-01` (`main-moves`). On the branch, the description is still empty (`compare`): the branch reads `main` as of `branched_from`.
 6. **Rebase.** Rebase the branch from its page in the UI (`rebase`). The description appears on the branch; in Cypher, the branch relationship now starts at the new `branched_from`.
 7. **Merge.** Merge the branch (`merge`). `main` reads `maintenance`; in Cypher, the old `active` relationship is closed, not deleted. Step 2 puts checks in front of this merge.
@@ -297,7 +302,7 @@ The counts come straight from Neo4j. Run it again after `make seed SITES=30` (60
 <details>
 <summary><h2>Timings</h2></summary>
 
-Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker). Beat times include the start of the one-off container, about 3 s.
+Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker, measured before the lab moved to 2 task workers). Beat times include the start of the one-off container, about 3 s.
 
 | Step | Time |
 | --- | --- |
@@ -321,5 +326,5 @@ Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker). Beat times 
 ## Cleanup
 
 ```bash
-make explanation BEAT=cleanup
+make branching BEAT=cleanup
 ```

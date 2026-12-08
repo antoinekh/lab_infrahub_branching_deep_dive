@@ -20,7 +20,7 @@ DESTINATION ?= crm-02
 BEAT ?= --help
 
 .PHONY: help setup up preflight down reset info cypher load_schema seed \
-	explanation branch_cost push_checks check ci dependencies impact traversal paths lint
+	branching branch_cost push_checks check ci dependencies impact traversal paths lint
 
 help: ## Show this help
 	@echo "Usage: make TARGET [VARIABLE=value ...]"
@@ -32,7 +32,7 @@ help: ## Show this help
 	@echo
 	@echo "Examples:"
 	@echo "  make setup"
-	@echo "  make explanation BEAT=edit"
+	@echo "  make branching BEAT=edit"
 	@echo "  make impact BRANCH=maint-rtr-par-01"
 
 ##@ The stack
@@ -67,11 +67,11 @@ seed: ## Create the lab data (SITES, BRANCH)
 	./run.sh python /lab/00_setup/seed.py --sites $(SITES) --branch $(BRANCH)
 
 ##@ Step 1: what a branch is in the graph
-explanation: ## Run one beat of the step (BEAT)
-	./run.sh python /lab/01_explanation/scenario.py $(BEAT)
+branching: ## Run one beat of the step (BEAT)
+	./run.sh python /lab/01_branching/scenario.py $(BEAT)
 
 branch_cost: ## Create and delete a branch: time and graph cost
-	./run.sh python /lab/01_explanation/branch_cost.py --delete
+	./run.sh python /lab/01_branching/branch_cost.py --delete
 
 ##@ Step 2: checks on a proposed change
 push_checks: ## Publish checks-repo/ to Gitea and import it into Infrahub
