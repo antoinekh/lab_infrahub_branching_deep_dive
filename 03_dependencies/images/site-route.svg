@@ -33,7 +33,7 @@
   <!-- site route -->
   <g class="node amber"><rect x="330" y="225" width="140" height="40" rx="8"/><text class="num" x="400" y="250" text-anchor="middle">site par</text></g>
   <path class="bad" d="M75,170 V245 H330 M470,245 H695 V170"/>
-  <text class="small num" x="200" y="237" text-anchor="middle">location (reverse)</text>
+  <text class="small num" x="200" y="237" text-anchor="middle">location</text>
   <text class="small num" x="585" y="237" text-anchor="middle">devices</text>
   <text class="fail" x="20" y="300">site route: 3 hops, no traffic, and shorter, so shown first</text>
   <text class="small" x="20" y="320">Path mode: excluded_namespaces ["Location"] removes it. Dependencies mode has no filter in 1.12.3.</text>

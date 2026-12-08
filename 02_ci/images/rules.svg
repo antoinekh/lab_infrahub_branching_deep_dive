@@ -64,7 +64,7 @@
   <text x="634" y="38" font-weight="bold">3. No isolated application</text>
   <text class="small num" x="634" y="58">application_isolation</text>
   <text class="tag" x="634" y="78" style="fill:#c77700">STATE RULE</text>
-  <g class="node amber"><rect x="660" y="100" width="90" height="34" rx="8"/><text class="num" x="705" y="122" text-anchor="middle">maintenance</text></g>
+  <g class="node amber"><rect x="645" y="100" width="120" height="34" rx="8"/><text class="num" x="705" y="122" text-anchor="middle">maintenance</text></g>
   <g class="node blue"><rect x="790" y="100" width="90" height="34" rx="8"/><text class="num" x="835" y="122" text-anchor="middle">active</text></g>
   <g class="node red"><rect x="720" y="200" width="100" height="34" rx="8"/><text class="num" x="770" y="222" text-anchor="middle">firewall</text></g>
   <path class="bad dash" d="M755,200 L705,134"/>

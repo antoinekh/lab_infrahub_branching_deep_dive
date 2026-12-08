@@ -40,7 +40,7 @@
   <path class="gone" d="M605,82 H760"/>
   <path class="gone" d="M605,98 H760"/>
   <text class="small" x="682" y="74" text-anchor="middle" style="fill:#dc2626">relationships of the branch</text>
-  <text class="small" x="682" y="126" text-anchor="middle">found and removed one by one</text>
+  <text class="small" x="682" y="126" text-anchor="middle">found and removed in batches</text>
   <text class="big" x="481" y="175" style="fill:#dc2626">4 to 15 s</text>
   <text x="481" y="205">even for an empty branch</text>
   <text class="small" x="481" y="240">Find every relationship of the branch, clean the nodes that</text>
