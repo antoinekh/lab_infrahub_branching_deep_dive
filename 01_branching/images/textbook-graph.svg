@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 414" role="img" aria-label="A textbook property graph of the lab. Two nodes, the SecurityFirewall fw-par-r01 and the DcimDevice rtr-par-01, each with a label and properties, joined by a CONNECTED_TO relationship that has its own property, cable: fw-par-r01--rtr-par-01. A ServiceApplication node payments-01 has a PROTECTED_BY relationship to fw-par-r01. A Cypher query is a pattern of the same shape: MATCH an application protected by a firewall connected to rtr-par-01.">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
+    .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
+    .num { font-family: "Roboto Mono", SFMono-Regular, Consolas, monospace; }
+    .node circle { stroke-width: 1.5; }
+    .node text { fill: #000; }
+    .node .sub { fill: #334155; font-size: 13px; }
+    .blue circle { fill: #dbeafe; stroke: #2563eb; }
+    .green circle { fill: #dcfce7; stroke: #16a34a; }
+    .edge { fill: none; stroke: rgba(0, 0, 0, 0.45); stroke-width: 1.5; }
+    .head { fill: rgba(0, 0, 0, 0.45); }
+    .callout { fill: #ffffff; stroke: rgba(0, 0, 0, 0.3); stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="tg-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect width="760" height="414" fill="#ffffff"/>
+
+  <text x="20" y="32" font-weight="bold">Textbook graph</text>
+  <text class="small" x="20" y="54">The graph you may have seen or used: one node per object, one relationship per link.</text>
+  <g transform="translate(0,64)">
+    <text class="small num" x="150" y="28" text-anchor="middle">:SecurityFirewall</text>
+    <g class="node blue"><circle cx="150" cy="96" r="62"/><text x="150" y="92" text-anchor="middle" font-weight="bold">fw-par-r01</text><text class="sub num" x="150" y="114" text-anchor="middle">status: active</text></g>
+    <text class="small num" x="610" y="28" text-anchor="middle">:DcimDevice</text>
+    <g class="node blue"><circle cx="610" cy="96" r="62"/><text x="610" y="92" text-anchor="middle" font-weight="bold">rtr-par-01</text><text class="sub num" x="610" y="114" text-anchor="middle">role: core</text></g>
+    <path class="edge" d="M214,96 H544" marker-end="url(#tg-head)"/>
+    <text class="num" x="380" y="86" text-anchor="middle" font-weight="bold">:CONNECTED_TO</text>
+    <rect class="callout" x="262" y="100" width="236" height="24" rx="12"/>
+    <text class="small num" x="380" y="117" text-anchor="middle">cable: fw-par-r01--rtr-par-01</text>
+    <text class="small" x="380" y="146" text-anchor="middle">relationship: a type, a direction, its own properties</text>
+
+    <g class="node green"><circle cx="150" cy="262" r="62"/><text x="150" y="252" text-anchor="middle" font-weight="bold">payments-01</text><text class="sub num" x="150" y="272" text-anchor="middle">criticality:</text><text class="sub num" x="150" y="289" text-anchor="middle">restricted</text></g>
+    <text class="small num" x="150" y="342" text-anchor="middle">:ServiceApplication</text>
+    <path class="edge" d="M150,198 V162" marker-end="url(#tg-head)"/>
+    <text class="num" x="160" y="186" font-weight="bold">:PROTECTED_BY</text>
+
+    <rect class="callout" x="250" y="210" width="490" height="116" rx="8"/>
+    <text class="small" x="266" y="232">A query is a pattern of the same shape:</text>
+    <text class="num" x="266" y="256" style="font-size: 13px">MATCH (a:ServiceApplication)-[:PROTECTED_BY]-&gt;</text>
+    <text class="num" x="313" y="275" style="font-size: 13px">(:SecurityFirewall)-[:CONNECTED_TO]-&gt;</text>
+    <text class="num" x="313" y="294" style="font-size: 13px">(:DcimDevice {name: 'rtr-par-01'})</text>
+    <text class="num" x="266" y="313" style="font-size: 13px">RETURN a.name</text>
+  </g>
+</svg>

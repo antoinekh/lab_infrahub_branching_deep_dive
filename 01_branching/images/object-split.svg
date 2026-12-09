@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" role="img" aria-label="How Infrahub stores the router rtr-par-01. A textbook graph would store it as one node with properties. Infrahub splits it: a DcimDevice node linked to the Root node with IS_PART_OF, one Attribute node per attribute linked with HAS_ATTRIBUTE, here name and status, each linked with HAS_VALUE to an AttributeValue node, rtr-par-01 and active. The active value is shared by the attributes set to active. The router and its site par both link with IS_RELATED to a Relationship node named physical_device__location. Every data relationship carries branch, branch_level, from, to and status: the HAS_VALUE relationship of status reads branch main, branch_level 1, from 18:34:22, to null, status active.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" role="img" aria-label="How Infrahub stores the router rtr-par-01: a DcimDevice node linked to the Root node with IS_PART_OF, one Attribute node per attribute linked with HAS_ATTRIBUTE, here name and status, each linked with HAS_VALUE to an AttributeValue node, rtr-par-01 and active. The active value is shared by the attributes set to active. The router and its site par both link with IS_RELATED to a Relationship node named physical_device__location. Every data relationship carries branch, branch_level, from, to and status: the HAS_VALUE relationship of status reads branch main, branch_level 1, from 18:34:22, to null, status active.">
   <style>
     text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; fill: rgba(0, 0, 0, 0.87); }
     .small { font-size: 13px; fill: rgba(0, 0, 0, 0.54); }
@@ -23,46 +23,44 @@
     <marker id="os-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
     <marker id="os-head-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head-main" d="M0,0 L10,5 L0,10 z"/></marker>
   </defs>
-  <rect width="920" height="470" fill="#ffffff"/>
+  <rect width="720" height="500" fill="#ffffff"/>
 
-  <rect class="panel" x="10" y="10" width="200" height="450" rx="10"/>
-  <text x="26" y="40" font-weight="bold">Textbook graph</text>
-  <g class="node blue"><rect x="26" y="70" width="168" height="112" rx="8"/><text x="110" y="96" text-anchor="middle" font-weight="bold">rtr-par-01</text><text class="sub num" x="40" y="122">name: rtr-par-01</text><text class="sub num" x="40" y="142">status: active</text><text class="sub num" x="40" y="162">role: core</text></g>
-  <text class="small" x="26" y="214">one node,</text>
-  <text class="small" x="26" y="232">values as properties:</text>
-  <text class="small" x="26" y="250">no branch, no history</text>
+  <g transform="translate(-200,0)">
+    <text x="240" y="40" font-weight="bold">Infrahub graph</text>
+    <text class="small" x="240" y="62">How Infrahub stores the same kind of object: rtr-par-01 split into many nodes.</text>
+    <g transform="translate(0,30)">
+    <g class="node slate"><rect x="240" y="60" width="120" height="44" rx="8"/><text x="300" y="87" text-anchor="middle" font-weight="bold">Root</text></g>
+    <g class="node blue"><rect x="240" y="183" width="120" height="64" rx="8"/><text x="300" y="210" text-anchor="middle" font-weight="bold">DcimDevice</text><text class="sub num" x="300" y="231" text-anchor="middle">uuid</text></g>
+    <g class="node slate"><rect x="500" y="80" width="150" height="50" rx="8"/><text x="575" y="102" text-anchor="middle" font-weight="bold">Attribute</text><text class="sub num" x="575" y="120" text-anchor="middle">name</text></g>
+    <g class="node slate"><rect x="500" y="190" width="150" height="50" rx="8"/><text x="575" y="212" text-anchor="middle" font-weight="bold">Attribute</text><text class="sub num" x="575" y="230" text-anchor="middle">status</text></g>
+    <g class="node amber"><rect x="500" y="340" width="150" height="50" rx="8"/><text x="575" y="362" text-anchor="middle" font-weight="bold">Relationship</text><text class="sub num" x="575" y="380" text-anchor="middle">device ↔ site</text></g>
+    <g class="node green"><rect x="750" y="80" width="150" height="50" rx="8"/><text x="825" y="102" text-anchor="middle" font-weight="bold">AttributeValue</text><text class="sub num" x="825" y="120" text-anchor="middle">"rtr-par-01"</text></g>
+    <g class="node green"><rect x="750" y="190" width="150" height="50" rx="8"/><text x="825" y="212" text-anchor="middle" font-weight="bold">AttributeValue</text><text class="sub num" x="825" y="230" text-anchor="middle">"active"</text></g>
+    <g class="node blue"><rect x="750" y="340" width="150" height="50" rx="8"/><text x="825" y="362" text-anchor="middle" font-weight="bold">LocationSite</text><text class="sub num" x="825" y="380" text-anchor="middle">par</text></g>
 
-  <text x="240" y="40" font-weight="bold">Infrahub graph</text>
-  <g class="node slate"><rect x="240" y="60" width="120" height="44" rx="8"/><text x="300" y="87" text-anchor="middle" font-weight="bold">Root</text></g>
-  <g class="node blue"><rect x="240" y="183" width="120" height="64" rx="8"/><text x="300" y="210" text-anchor="middle" font-weight="bold">DcimDevice</text><text class="sub num" x="300" y="231" text-anchor="middle">uuid</text></g>
-  <g class="node slate"><rect x="500" y="80" width="150" height="50" rx="8"/><text x="575" y="102" text-anchor="middle" font-weight="bold">Attribute</text><text class="sub num" x="575" y="120" text-anchor="middle">name</text></g>
-  <g class="node slate"><rect x="500" y="190" width="150" height="50" rx="8"/><text x="575" y="212" text-anchor="middle" font-weight="bold">Attribute</text><text class="sub num" x="575" y="230" text-anchor="middle">status</text></g>
-  <g class="node amber"><rect x="500" y="340" width="150" height="50" rx="8"/><text x="575" y="362" text-anchor="middle" font-weight="bold">Relationship</text><text class="sub num" x="575" y="380" text-anchor="middle">device ↔ site</text></g>
-  <g class="node green"><rect x="750" y="80" width="150" height="50" rx="8"/><text x="825" y="102" text-anchor="middle" font-weight="bold">AttributeValue</text><text class="sub num" x="825" y="120" text-anchor="middle">"rtr-par-01"</text></g>
-  <g class="node green"><rect x="750" y="190" width="150" height="50" rx="8"/><text x="825" y="212" text-anchor="middle" font-weight="bold">AttributeValue</text><text class="sub num" x="825" y="230" text-anchor="middle">"active"</text></g>
-  <g class="node blue"><rect x="750" y="340" width="150" height="50" rx="8"/><text x="825" y="362" text-anchor="middle" font-weight="bold">LocationSite</text><text class="sub num" x="825" y="380" text-anchor="middle">par</text></g>
+    <path class="edge" d="M300,183 V108" marker-end="url(#os-head)"/>
+    <text class="small num" x="292" y="150" text-anchor="end">IS_PART_OF</text>
+    <path class="edge" d="M360,198 H370 V105 H496" marker-end="url(#os-head)"/>
+    <text class="small num" x="382" y="97">HAS_ATTRIBUTE</text>
+    <path class="edge" d="M360,215 H496" marker-end="url(#os-head)"/>
+    <text class="small num" x="382" y="207">HAS_ATTRIBUTE</text>
+    <path class="edge" d="M360,232 H370 V365 H496" marker-end="url(#os-head)"/>
+    <text class="small num" x="382" y="357">IS_RELATED</text>
+    <path class="edge" d="M750,365 H654" marker-end="url(#os-head)"/>
+    <text class="small num" x="702" y="357" text-anchor="middle">IS_RELATED</text>
+    <path class="edge" d="M650,105 H746" marker-end="url(#os-head)"/>
+    <text class="small num" x="698" y="97" text-anchor="middle">HAS_VALUE</text>
+    <path class="edge-main" d="M650,215 H746" marker-end="url(#os-head-main)"/>
+    <text class="small num" x="698" y="207" text-anchor="middle">HAS_VALUE</text>
+    <text class="small" x="900" y="168" text-anchor="end">shared by the attributes set to active</text>
 
-  <path class="edge" d="M300,183 V108" marker-end="url(#os-head)"/>
-  <text class="small num" x="292" y="150" text-anchor="end">IS_PART_OF</text>
-  <path class="edge" d="M360,198 H370 V105 H496" marker-end="url(#os-head)"/>
-  <text class="small num" x="382" y="97">HAS_ATTRIBUTE</text>
-  <path class="edge" d="M360,215 H496" marker-end="url(#os-head)"/>
-  <text class="small num" x="382" y="207">HAS_ATTRIBUTE</text>
-  <path class="edge" d="M360,232 H370 V365 H496" marker-end="url(#os-head)"/>
-  <text class="small num" x="382" y="357">IS_RELATED</text>
-  <path class="edge" d="M750,365 H654" marker-end="url(#os-head)"/>
-  <text class="small num" x="702" y="357" text-anchor="middle">IS_RELATED</text>
-  <path class="edge" d="M650,105 H746" marker-end="url(#os-head)"/>
-  <text class="small num" x="698" y="97" text-anchor="middle">HAS_VALUE</text>
-  <path class="edge-main" d="M650,215 H746" marker-end="url(#os-head-main)"/>
-  <text class="small num" x="698" y="207" text-anchor="middle">HAS_VALUE</text>
-  <text class="small" x="900" y="168" text-anchor="end">shared by the attributes set to active</text>
+    <line class="leader" x1="698" y1="218" x2="698" y2="262"/>
+    <rect class="callout" x="520" y="262" width="380" height="56" rx="8"/>
+    <text class="small num" x="534" y="285"><tspan class="main">branch: main</tspan> · branch_level: 1</text>
+    <text class="small num" x="534" y="306">from: 18:34:22 · to: null · status: active</text>
 
-  <line class="leader" x1="698" y1="218" x2="698" y2="262"/>
-  <rect class="callout" x="520" y="262" width="380" height="56" rx="8"/>
-  <text class="small num" x="534" y="285"><tspan class="main">branch: main</tspan> · branch_level: 1</text>
-  <text class="small num" x="534" y="306">from: 18:34:22 · to: null · status: active</text>
-
-  <text class="small" x="240" y="425">Every data relationship carries branch, branch_level, from, to and status: the versioning lives on the relationships.</text>
-  <text class="small" x="240" y="445">On the lab, rtr-par-01 is 1 node, 9 attributes and 6 links (5 interfaces, 1 site).</text>
+    <text class="small" x="240" y="425">Every data relationship carries branch, branch_level, from, to and status: the versioning lives on the relationships.</text>
+    <text class="small" x="240" y="445">On the lab, rtr-par-01 is 1 node, 9 attributes and 6 links (5 interfaces, 1 site).</text>
+    </g>
+  </g>
 </svg>

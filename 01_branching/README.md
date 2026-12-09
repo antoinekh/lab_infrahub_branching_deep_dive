@@ -6,9 +6,13 @@ How a branch works in Infrahub, on the lab data: how an object is stored, what a
 
 ### An object is many nodes
 
+![A textbook property graph of the lab: one node per object with its values as properties, one relationship per link, and a Cypher query of the same shape](images/textbook-graph.svg)
+
+A textbook graph stores `rtr-par-01` as one node with its values as properties, and each link as one relationship.
+
 ![How Infrahub stores rtr-par-01: one node per object, per attribute, per value and per link, and the versioning on every relationship](images/object-split.svg)
 
-A textbook graph stores `rtr-par-01` as one node with its values as properties. Infrahub splits it: one node for the object, one `Attribute` node per attribute, one `AttributeValue` node per value, and a `Relationship` node in the middle of each link. Values are shared: every attribute set to `active` points to the same `AttributeValue` node.
+Infrahub splits it: one node for the object, one `Attribute` node per attribute, one `AttributeValue` node per value, and a `Relationship` node in the middle of each link. Values are shared: every attribute set to `active` points to the same `AttributeValue` node.
 
 The versioning lives on the relationships, not on the nodes. Every relationship carries:
 
