@@ -16,15 +16,19 @@ Dependencies mode lists every application connected to the router within a depth
 
 The library requires a `location` on every physical device, and the traversal planner walks every relationship in both directions. So every device of a site is 3 hops from every other through the site, and that route is shorter than the cable route (5 hops). With "Shortest paths only" on, the default, Dependencies mode answers with the site route.
 
+<details>
+<summary><b>Details</b></summary>
+
 | Mode | Can it leave the site out? | GraphQL | Python SDK | UI |
 | --- | --- | --- | --- | --- |
 | Dependencies (`InfrahubReachableNodes`) | No | no filter: source, target kinds, depth, max results, max paths and shortest only | `reachable_nodes`: no filter argument | no filter |
 | Path (`InfrahubPathTraversal`) | Yes | `excluded_namespaces`, `excluded_kinds`, `included_kinds`, `kind_filter`, `relationship_filter` | `traverse_paths`: the same 5 arguments | "Kinds to include", "Kinds to exclude", right-click "Exclude kind"; no namespace field |
 
-> [!NOTE]
-> Dependencies mode does not support exclusions for now (Infrahub 1.12.3). The server is almost ready: the Dependencies query uses the same planner and reads the same filters as Path mode, but its GraphQL input does not declare them, so they are always empty. Feature request [opsmill/infrahub#11940](https://github.com/opsmill/infrahub/issues/11940) asks to add them to GraphQL, the SDK and the UI.
+**Dependencies mode cannot exclude yet** (Infrahub 1.12.3). The server reads the same filters as Path mode, but the GraphQL input does not declare them. Feature request [opsmill/infrahub#11940](https://github.com/opsmill/infrahub/issues/11940) asks to add them to GraphQL, the SDK and the UI.
 
 Removing `devices` from `LocationHosting` would not help: the planner also walks `location` backward. So the lab keeps the library as shipped, shows the shortcut, and uses Path mode with the `Location` namespace excluded wherever the answer must follow the cables (the checks and `impact.py`).
+
+</details>
 
 ## Commands
 
@@ -39,6 +43,9 @@ make dependencies BEAT=cleanup
 
 `impact.py` asks Dependencies mode for the candidates, then Path mode (site excluded) for the cable path to each one, then applies the state rule of the `application_isolation` check (`is_reachable` in [`labkit/inventory.py`](../labkit/inventory.py), the same code as the check):
 
+<details>
+<summary><b>Sample output of <code>impact.py</code></b></summary>
+
 ```text
 rtr-par-01 on maint-rtr-par-01, status maintenance
   reachable cardvault-01  restricted rtr-par-01 > et-0/0/12 > fw-par-r01--rtr-par-01 > eth1 > fw-par-r01 > cardvault-01
@@ -49,6 +56,8 @@ rtr-par-01 on maint-rtr-par-01, status maintenance
   reachable webshop-01    prod       rtr-par-01 > et-0/0/11 > fw-par-p01--rtr-par-01 > eth1 > fw-par-p01 > webshop-01
 exposed: 6, impacted: 0 (depth 5, site route excluded)
 ```
+
+</details>
 
 After `maint-02`, the same 6 applications show `IMPACTED`, and the last line reads `exposed: 6, impacted: 6`.
 
@@ -78,22 +87,6 @@ After `maint-02`, the same 6 applications show `IMPACTED`, and the last line rea
 - **Exposure, not impact.** Graph Traversal does not know the redundancy design. Impact needs a rule that knows it, and here that rule is one short function shared by a check and a script.
 - **Relationships, not meaning.** The site is a relationship, so it is a route. The schema decides the answer: model what the question needs, and check what the model adds on its own.
 - **Relationships, not values.** A router in `maintenance` is still a hop. Only a script or a check that reads the status of each hop sees the difference.
-- **Dependencies mode cannot filter yet** (1.12.3). Path mode can; a script can combine the two.
-
-<details>
-<summary><h2>Timings</h2></summary>
-
-Observed on a WSL2 laptop, lab sizing. Plain observations, not a benchmark.
-
-| Step | Time |
-| --- | --- |
-| Dependencies mode, depth 5, shortest paths only (UI) | under 1 s |
-| Dependencies mode, depth 5, every path, 12 paths (UI) | 0.8 s |
-| Path mode, router to application, depth 5 (UI) | under 1 s |
-| `application_isolation` in the proposed change | 9 s |
-| First traversal query after a restart or on a new branch | up to 25 s |
-
-</details>
 
 <details>
 <summary><h2>Tips</h2></summary>
@@ -141,7 +134,7 @@ Observed on a WSL2 laptop, lab sizing. Plain observations, not a benchmark.
 
 - **Answers stop at 200 objects** (`max_results`) and 5,000 paths (`max_paths`). For a larger blast radius, use plain GraphQL.
 - **Depth is the cost.** Set the depth to the length of the path the schema models (5 here: router, interface, cable, interface, firewall, application). On this lab, Dependencies mode from `rtr-par-01` toward the firewalls at depth 8 did not return within 60 s.
-- **Check a deep answer with Path mode.** From `rtr-par-01`, Dependencies mode returned the same 6 `par` applications at depth 5, 7 and 9, while Path mode finds `crm-02` in `lys` in 9 hops through `rtr-lys-01`, and a larger `max_paths` did not change it. The Dependencies answer comes from one fixed-depth query per depth with a cap between hops; when the answer must be complete across the backbone, confirm it with Path mode for the objects you expect. For the same reason, the criticality check of step 2 takes its candidate routers from the inventory, not from Dependencies mode.
+- **Check a deep answer with Path mode.** At depth 5, 7 and 9, Dependencies mode from `rtr-par-01` returned only the 6 `par` applications, but Path mode finds `crm-02` in `lys` in 9 hops. When the answer must be complete, confirm it with Path mode. For the same reason, the criticality check of step 2 takes its routers from the inventory.
 
 </details>
 
