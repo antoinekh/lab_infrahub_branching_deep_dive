@@ -18,6 +18,8 @@ The library has no firewall role and no application, so [`schemas/lab.yml`](sche
 - `SecurityFirewall` inherits `DcimGenericDevice` and `DcimPhysicalDevice`, so it gets a name, interfaces, cables and a location like any library device. It adds a required `criticality` (`non_prod`, `prod`, `restricted`) and a `status` (`active`, `maintenance`).
 - `ServiceApplication` has a `name`, a `criticality`, a `service_ip` and a `devices` relationship to `DcimGenericDevice`. The peer is the generic on purpose: an application attached directly to a router is exactly the bypass that the criticality check must catch.
 
+`lab.yml` also overrides one library setting: a physical interface shows its device in its label (`rtr-par-02 et-0/0/13`, not `et-0/0/13`), so the cable form can tell the ports of two routers apart ([schema-library#110](https://github.com/opsmill/schema-library/issues/110)).
+
 The service IP is an `IPHost` attribute, not an IPAM object: Graph Traversal leaves the IP namespaces out by default, and the application must stay one hop from its firewall.
 
 ## Commands

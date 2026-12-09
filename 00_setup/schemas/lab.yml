@@ -100,6 +100,18 @@ nodes:
         optional: true
         order_weight: 1300
 
+  # The library labels an interface with its name only, so a cable form lists et-0/0/13 once per router with no device.
+  - name: Physical
+    namespace: Interface
+    display_label: "{{ device__name__value }} {{ name__value }}"
+    # Repeated from the library: Infrahub refuses a change of inherit_from on a node that exists.
+    inherit_from:
+      - DcimInterface
+      - InterfaceLayer2
+      - InterfaceLayer3
+      - DcimEndpoint
+      - InterfaceHasSubInterface
+
 extensions:
   nodes:
     # Routers show their directly attached applications too, so a bypass is visible on the router page.
