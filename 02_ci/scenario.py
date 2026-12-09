@@ -21,12 +21,12 @@ APPLICATION = "payments-01"
 DEMO_BRANCHES = (FIREWALL_BRANCH, APPLICATION_BRANCH)
 
 
-async def connect(client: InfrahubClient, firewall_port: str, router_name: str) -> None:
-    """Cable a port of the new firewall to a free port of a router, on the firewall branch."""
+async def ports(client: InfrahubClient, firewall_port: str, router_name: str) -> list[InfrahubNode]:
+    """A port of the new firewall and the free port of a router, on the firewall branch."""
     branch = FIREWALL_BRANCH
     firewall = await client.get(kind="SecurityFirewall", name__value=NEW_FIREWALL, branch=branch)
     router = await client.get(kind="DcimDevice", name__value=router_name, branch=branch)
-    # Upserts: the beat can run again, and fw-fix can reuse eth2 after fw-wrong-pair.
+    # Upserts: a port that already exists is reused, so every beat can run again.
     ends: list[InfrahubNode] = []
     for device, port in ((firewall, firewall_port), (router, NEW_ROUTER_PORT)):
         interface = await client.create(
@@ -34,6 +34,13 @@ async def connect(client: InfrahubClient, firewall_port: str, router_name: str) 
         )
         await interface.save(allow_upsert=True)
         ends.append(interface)
+    return ends
+
+
+async def connect(client: InfrahubClient, firewall_port: str, router_name: str) -> None:
+    """Cable a port of the new firewall to a free port of a router, on the firewall branch."""
+    branch = FIREWALL_BRANCH
+    ends = await ports(client, firewall_port, router_name)
     cable = await client.create(
         kind="DcimCable",
         label=f"{NEW_FIREWALL}--{router_name}",
@@ -46,27 +53,18 @@ async def connect(client: InfrahubClient, firewall_port: str, router_name: str) 
 
 
 async def disconnect(client: InfrahubClient, router_name: str) -> None:
-    """Remove the cable and the router port, and keep the firewall port for the next cable."""
+    """Remove the cable and keep both ports free, as the demo does in the UI."""
     branch = FIREWALL_BRANCH
     cable = await client.get(
         kind="DcimCable", label__value=f"{NEW_FIREWALL}--{router_name}", branch=branch, raise_when_missing=False
     )
     if cable:
         await cable.delete()
-    router_port = await client.get(
-        kind="InterfacePhysical",
-        device__name__value=router_name,
-        name__value=NEW_ROUTER_PORT,
-        branch=branch,
-        raise_when_missing=False,
-    )
-    if router_port:
-        await router_port.delete()
     print(f"{branch}: {NEW_FIREWALL} no longer cabled to {router_name}")
 
 
 async def fw_single(client: InfrahubClient) -> None:
-    """new restricted firewall in lys, cabled to rtr-lys-01 only"""
+    """new restricted firewall in lys, cabled to rtr-lys-01 only, with free ports for the second uplink"""
     await ensure_branch(client, FIREWALL_BRANCH)
     site = await client.get(kind="LocationSite", name__value="lys", branch=FIREWALL_BRANCH)
     firewall = await client.create(
@@ -79,6 +77,10 @@ async def fw_single(client: InfrahubClient) -> None:
     )
     await firewall.save(allow_upsert=True)
     await connect(client, "eth1", "rtr-lys-01")
+    # The ports of every later uplink exist already, so the demo only draws a cable in the UI.
+    for router_name in ("rtr-par-02", "rtr-lys-02"):
+        await ports(client, "eth2", router_name)
+    print(f"{FIREWALL_BRANCH}: free ports ready: {NEW_FIREWALL} eth2, {NEW_ROUTER_PORT} on rtr-par-02 and rtr-lys-02")
 
 
 async def fw_wrong_pair(client: InfrahubClient) -> None:

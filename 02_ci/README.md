@@ -79,7 +79,7 @@ Each demo beat is also a script, as a fallback when the UI is slow on stage:
 
 ```bash
 make ci                      # list the beats
-make ci BEAT=fw-single       # branch add-fw-lys-r02: fw-lys-r02, one uplink to rtr-lys-01
+make ci BEAT=fw-single       # branch add-fw-lys-r02: fw-lys-r02, one uplink to rtr-lys-01, free ports for the second
 make ci BEAT=fw-wrong-pair   # second uplink to rtr-par-02
 make ci BEAT=app-move        # branch move-payments-01: payments-01 behind fw-par-p01
 make ci BEAT=propose         # a proposed change for each branch
@@ -108,8 +108,8 @@ move-payments-01 merged into main
 
 ## Demo flow
 
-1. **A new firewall, in a hurry.** Check that `make push_checks` ran before this step: a branch keeps the checks of the commit it was created with. In the UI, create the branch `add-fw-lys-r02`. Create the firewall `fw-lys-r02` (criticality `restricted`, location `lys`), an interface `eth1`, and a cable to `rtr-lys-01`. Or run `fw-single`.
-2. **The wrong second uplink.** Add `eth2` and a cable to `rtr-par-02`, a router of the Paris pair (`fw-wrong-pair`). Two uplinks, two different routers: a rule that only counts would pass.
+1. **A new firewall, in a hurry.** Check that `make push_checks` ran before this step: a branch keeps the checks of the commit it was created with. Run `fw-single`: it creates the branch `add-fw-lys-r02`, the firewall `fw-lys-r02` (criticality `restricted`, location `lys`) cabled from `eth1` to `rtr-lys-01`, and the free ports of the second uplink: `eth2` on the firewall, `et-0/0/13` on `rtr-par-02` and `rtr-lys-02`.
+2. **The wrong second uplink.** In the UI, on the branch, add a cable from `eth2` to `et-0/0/13` of `rtr-par-02`, a router of the Paris pair (`fw-wrong-pair`). Two uplinks, two different routers: a rule that only counts would pass.
 3. **Open the proposed change** to `main` (Proposed Changes, or `propose`). Data Integrity and Schema Integrity pass; `firewall_dual_homing` fails and names the routers. Reload the Checks tab to see the results.
 
    ![The dual-homing check fails: 2 uplinks to rtr-lys-01 and rtr-par-02, expected rtr-lys-01 and rtr-lys-02](images/01-firewall-wrong-pair-failed.png)
@@ -118,7 +118,7 @@ move-payments-01 merged into main
 
    ![The merge is refused](images/03-merge-refused.png)
 
-5. **Fix on the same branch.** Move the second uplink to `rtr-lys-02` (`fw-fix`), then Retry all (`retry`): the check passes.
+5. **Fix on the same branch.** Delete that cable and add one from `eth2` to `et-0/0/13` of `rtr-lys-02` (`fw-fix`), then Retry all (`retry`): the check passes.
 6. **The honest limit.** Set that cable to `planned` (`fw-planned`), Retry all: the check still passes, and its message says `fw-lys-r02: 2 uplinks (1 planned)`. The rule counts planned cables on purpose, because it checks the design; your team decides whether a planned cable is redundancy. The rule checks what it encodes, nothing more.
 
    ![The check passes with an information line: 2 uplinks, 1 planned](images/05-firewall-planned-passed.png)
