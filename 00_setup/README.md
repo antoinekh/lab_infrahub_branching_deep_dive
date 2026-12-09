@@ -105,11 +105,14 @@ It prints `sites=3 routers=6 firewalls=9 applications=18 cables=25`. The script 
 - **Make the seed idempotent with upsert.** Run `seed.py` twice and you still get one `rtr-par-01`, not two: an upsert updates the object when it exists and creates it when it does not. `node.save(allow_upsert=True)` sends a `<Kind>Upsert` mutation with the fields of the object and no `id`. The server tries to create the object; when an object with the same human-friendly ID (HFID) values already exists, it updates that object instead. The HFID is the key: `name__value` for devices, firewalls, applications and sites, `device__name__value` + `name__value` for an interface, `label__value` for a cable. Give every seeded kind an HFID that is unique and stable: without one, each run creates new objects; with one that is not unique enough (`name__value` alone for interfaces), the `eth1` of one firewall would match the `eth1` of another, and the upsert would silently move it.
 - **One schema load, many files.** Pass all the directories and files to one `infrahubctl schema load`: the generics and the nodes that inherit them must arrive together.
 - **Choose the branch in the SDK.** Per call: `client.get(..., branch="maint-rtr-par-01")` (`branch_name=` on `execute_graphql`). Per client: `InfrahubClient(config=Config(default_branch="maint-rtr-par-01"))`, for every call that does not give its own branch; `seed.py --branch` works this way. Per environment: `INFRAHUB_DEFAULT_BRANCH`. With none of them, calls go to `main`. `InfrahubClient(default_branch=...)` fails with a `TypeError`: the client takes only `address` and `config`.
-- **Check the result in GraphQL.** Every kind gets a query with a `count`:
+- **Check the result in GraphQL.** Every kind gets a query with a `count`. In the Infrahub UI, open the account menu at the bottom of the left sidebar, then **GraphQL Sandbox** (or go to http://localhost:8000/graphql). Paste this query and run it:
 
-  ```bash
-  curl -s -H 'Content-Type: application/json' localhost:8000/graphql \
-    -d '{"query": "{ SecurityFirewall { count } ServiceApplication { count } DcimCable { count } }"}'
+  ```graphql
+  {
+    SecurityFirewall { count }
+    ServiceApplication { count }
+    DcimCable { count }
+  }
   ```
 
   ![The count query in the GraphQL Sandbox: 9 firewalls, 18 applications, 25 cables](images/02-graphql-counts.png)
