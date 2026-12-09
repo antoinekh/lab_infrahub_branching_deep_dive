@@ -5,6 +5,7 @@ from typing import Any
 
 from infrahub_sdk.checks import InfrahubCheck
 
+# Relative: Infrahub loads a check as commits.<sha>.checks.<file>, where `checks` alone is not a package.
 from .inventory import CABLE_PATH_EXCLUDED_NAMESPACES, Application, Inventory, parse_inventory
 
 # Application, firewall, firewall interface, cable, router interface, router.
@@ -15,12 +16,16 @@ PATH_CAP = 100
 CONCURRENT_APPLICATIONS = 8
 
 
+# Infrahub finds this class through class_name in .infrahub.yml.
 class ApplicationCriticality(InfrahubCheck):
+    # The query gives the inventory; the paths come from traversal calls, which a GraphQL query cannot express.
     query = "lab_inventory"
     # The first traversal queries on a fresh branch take tens of seconds.
     timeout = 300
 
+    # Async, so the traversal calls of several applications overlap; the SDK awaits a coroutine validate().
     async def validate(self, data: dict[str, Any]) -> None:
+        # The return value is ignored: any log_error() call fails the check.
         inventory = parse_inventory(data)
         semaphore = asyncio.Semaphore(CONCURRENT_APPLICATIONS)
 
@@ -61,7 +66,9 @@ class ApplicationCriticality(InfrahubCheck):
                 max_depth=APPLICATION_TO_ROUTER_DEPTH,
                 max_paths=PATH_CAP,
                 shortest_paths_only=False,
+                # Through the site, every application would reach every router of the site without a cable.
                 excluded_namespaces=CABLE_PATH_EXCLUDED_NAMESPACES,
+                # The branch of the proposed change: without it, the check would judge main.
                 branch=self.branch_name,
             )
             paths_found += len(result.paths)
@@ -90,5 +97,6 @@ class ApplicationCriticality(InfrahubCheck):
                 f"{application.name}: no cable path to a core router within {APPLICATION_TO_ROUTER_DEPTH} hops",
             )
 
+    # Linked to the application, so the Checks tab names it; every error of one run is reported, not only the first.
     def _error(self, application: Application, message: str) -> None:
         self.log_error(message=message, object_id=application.id, object_type="ServiceApplication")
