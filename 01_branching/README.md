@@ -1,4 +1,4 @@
-# 01 Explanation
+# 01 Branching
 
 How a branch works in Infrahub, on the lab data: how an object is stored, what a branch adds to the graph, how a read on a branch picks its data, and what a rebase and a merge change. Steps 2 to 4 all run on branches: this step is the model behind them.
 
@@ -59,10 +59,15 @@ Three things, at three different times, measured with the `footprint` beat on th
 | `edit` | One `HAS_VALUE` relationship, tagged `demo-branching`, to the `maintenance` value that already existed | 0 | +1 |
 | `diff` | The diff tree: 2 `DiffRoot`, then a `DiffNode`, a `DiffAttribute` and a `DiffProperty` | +5 | +4 |
 
+<details>
+<summary><b>Details</b></summary>
+
 - **The `Branch` node has one relationship, to `Root`**, like `main` and `-global-`, and this relationship has no properties. It has no relationship to the data and none to `main`: a branch finds its data through the `branch` string on each relationship, and finds `main` through the `origin_branch` and `branched_from` properties of the node.
 - **An edit adds a relationship, not an object.** A value node comes too only when the value is new to the whole graph.
 - **The diff is not written by the branch create, nor by the edit.** A flow writes it: a proposed change, a diff refresh (the `DiffUpdate` mutation of the `diff` beat), a rebase or a merge. It is a tree of plain nodes whose relationships carry no `branch`, `from` or `to`: it is a computed result, not versioned data. Its size grows with the changes: up to 3 nodes and 3 relationships per changed attribute, more for a changed link or a conflict.
 - **A merge or a delete freezes the diff tree, and it stays in the graph.** Its `tracking_id` becomes `frozen.<branch>` (or `frozen.<proposed change id>`): it records what the merged or deleted branch changed.
+
+</details>
 
 ### A branch reads main frozen at branched_from
 
@@ -75,6 +80,17 @@ As in Git, a branch does not see the changes made on `main` after it started. In
 ![What a branch costs: create adds one node and one relationship, delete must find every relationship of the branch](images/branch-cost.svg)
 
 Creating a branch writes one `Branch` node and one `IS_PART_OF` relationship, whatever the size of the graph. The cost comes later, in the life of the branch: diffs, rebases, merges under a global lock, and deletes. The [first blog post](https://blog.antoinekh.dev/posts/infrahub-branching-cost/) measures each of them on 1.11.9; 1.12.3 makes the rebase, the merge checks and the diff update read only the changed data (see [the note in the top README](../README.md#strengths-and-limits)).
+
+```bash
+make branch_cost
+```
+
+```text
+branch cost-demo created in 3.4 s: +1 node(s), +1 relationship(s) (graph before: 25,165 nodes, 67,162 relationships)
+branch cost-demo deleted in 4.8 s: -1 node(s), -1 relationship(s)
+```
+
+The counts come straight from Neo4j. Run it again after `make seed SITES=30` (60 routers, 90 firewalls, 180 applications, 268 cables): the graph grows to about 38,500 nodes, and the branch still costs one node and one relationship. Run this scale beat last, then reset the lab (see the top README): the step READMEs and screenshots assume the 3-site seed.
 
 ### The merge
 
@@ -270,23 +286,10 @@ Use a time of your own run: the timestamps above come from the run of this READM
 
 </details>
 
-### Branch cost
-
-```bash
-make branch_cost
-```
-
-```text
-branch cost-demo created in 3.4 s: +1 node(s), +1 relationship(s) (graph before: 25,165 nodes, 67,162 relationships)
-branch cost-demo deleted in 4.8 s: -1 node(s), -1 relationship(s)
-```
-
-The counts come straight from Neo4j. Run it again after `make seed SITES=30` (60 routers, 90 firewalls, 180 applications, 268 cables): the graph grows to about 38,500 nodes, and the branch still costs one node and one relationship. Run this scale beat last, then reset the lab (see the top README): the step READMEs and screenshots assume the 3-site seed.
-
 ## Demo flow
 
 1. **Branch cost.** Run `branch_cost.py` without `--delete`, then show the new `Branch` node in Neo4j Browser. One node, one relationship, whatever the size of the graph.
-2. **The object in the graph.** Show `object-split.svg`, then run the first Cypher query on `main`: `rtr-par-01` is not one node, and every relationship carries `branch`, `from` and `to`.
+2. **The object in the graph.** Show `textbook-graph.svg`, then `object-split.svg`, then run the first Cypher query on `main`: `rtr-par-01` is not one node, and every relationship carries `branch`, `from` and `to`.
 3. **An edit on a branch.** In the UI, create the branch `demo-branching` and set `rtr-par-01` to `maintenance` (or `branch`, then `edit`). Switch the branch selector to `main`: still `active`. Run the Cypher query: two `HAS_VALUE` relationships, one per branch.
 4. **What the branch really added.** Run `footprint`: one `Branch` node with its one relationship to `Root`, one relationship on the branch, no diff yet. Then `diff`: the diff tree appears, +5 nodes and +4 relationships. Show `branch-footprint.svg`, then the graph views of the footprint queries (in "Go deeper: Cypher and time travel"): the branches on `Root`, the two `HAS_VALUE` relationships, the diff tree.
 5. **Main moves on.** On `main`, set a description on `rtr-par-01` (`main-moves`). On the branch, the description is still empty (`compare`): the branch reads `main` as of `branched_from`.
