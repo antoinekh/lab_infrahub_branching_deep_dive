@@ -10,13 +10,24 @@ Let three Python checks gate the proposed change of a branch, like CI on a merge
 
 | Check | Kind | Fails when |
 | --- | --- | --- |
-| `firewall_dual_homing` | design | a firewall does not have exactly one uplink to each of the two core routers of its own site: one uplink only, two uplinks to the same router, an uplink to another pair. Cables `connected` **and** `planned` count |
-| `application_criticality` | design | a path from an application to a router does not cross a firewall of at least the application's level (`non_prod` < `prod` < `restricted`). Every path counts, not only the shortest one. A direct attachment to a router fails at every level. A firewall in maintenance still counts |
-| `application_isolation` | state | an application keeps no `active` firewall with a `connected` uplink to an `active` router. Planned cables and firewalls in maintenance do not count |
+| `firewall_dual_homing` | design | a firewall does not have one uplink to each of the two core routers of its own site |
+| `application_criticality` | design | a path from an application to a router does not cross a firewall of at least the application's level (`non_prod` < `prod` < `restricted`) |
+| `application_isolation` | state | an application keeps no `active` firewall with a `connected` uplink to an `active` router |
 
 A **design rule** checks what the network is meant to be, so a planned cable and a firewall in maintenance still count. A **state rule** checks what the network can carry tonight, so they do not. Mixing the two in one check makes both answers wrong; step 3 uses the state rule.
 
-The checks live in [`checks-repo/`](checks-repo/), a Git repository that Infrahub imports:
+The checks live in [`checks-repo/`](checks-repo/), a Git repository that Infrahub imports.
+
+<details>
+<summary><b>Details</b></summary>
+
+**The special cases of each rule:**
+
+- `firewall_dual_homing` fails on one uplink only, two uplinks to the same router, or an uplink to another pair. Cables `connected` **and** `planned` count.
+- `application_criticality`: every path counts, not only the shortest one. A direct attachment to a router fails at every level. A firewall in maintenance still counts.
+- `application_isolation`: planned cables and firewalls in maintenance do not count.
+
+**The files of the repository:**
 
 | File | Role |
 | --- | --- |
@@ -29,14 +40,15 @@ All the code that the steps share lives in [`labkit/`](../labkit/). A check can 
 
 `application_criticality` takes the candidate routers from the inventory (routers attached directly, and the uplinks and pair of each attached firewall), then asks Path mode for every path to each of them, up to 100 paths, with the `Location` namespace excluded (see step 3 for why). It does not use Dependencies mode, which can leave out objects it reaches (step 3). The check fails when a search is cut short, when it reaches the 100-path cap (Path mode stops there without saying so), and when an application has no cable path at all: a silent pass with zero paths would be the worst answer. It checks 8 applications at a time.
 
-> [!NOTE]
-> A check can read its data in three ways, all on the branch of the proposed change:
->
-> - **Its own GraphQL query**, named in `.infrahub.yml` (here `lab_inventory`): Infrahub runs it and gives the result to `validate()`. Use it when you know the shape of the data in advance: one call, fast, easy to try in the GraphQL Sandbox. `firewall_dual_homing` and `application_isolation` use only this.
-> - **Path mode**, `self.client.traverse_paths(source, destination, ..., branch=self.branch_name)`: for "how are these two objects connected?", when you cannot write the chain of objects in advance. `application_criticality` uses it.
-> - **Dependencies mode**, `self.client.reachable_nodes(source, ["ServiceApplication"], ..., branch=self.branch_name)`: for "which objects of this kind can this object reach?". It has no filter in 1.12.3 ([#11940](https://github.com/opsmill/infrahub/issues/11940)) and can stop at its limits without an error, so use it to list candidates only, then confirm each one with Path mode or the query data.
->
-> Each traversal is one more SDK call: a check that makes many of them needs larger timeouts and a limit on the calls in flight (`application_criticality` checks 8 applications at a time). To adapt the limits and the filters to your scale, see the Tips of [step 4](../04_traversal/README.md).
+**How a check reads its data.** A check can read its data in three ways, all on the branch of the proposed change:
+
+- **Its own GraphQL query**, named in `.infrahub.yml` (here `lab_inventory`): Infrahub runs it and gives the result to `validate()`. Use it when you know the shape of the data in advance: one call, fast, easy to try in the GraphQL Sandbox. `firewall_dual_homing` and `application_isolation` use only this.
+- **Path mode**, `self.client.traverse_paths(source, destination, ..., branch=self.branch_name)`: for "how are these two objects connected?", when you cannot write the chain of objects in advance. `application_criticality` uses it.
+- **Dependencies mode**, `self.client.reachable_nodes(source, ["ServiceApplication"], ..., branch=self.branch_name)`: for "which objects of this kind can this object reach?". It has no filter in 1.12.3 ([#11940](https://github.com/opsmill/infrahub/issues/11940)) and can stop at its limits without an error, so use it to list candidates only, then confirm each one with Path mode or the query data.
+
+Each traversal is one more SDK call: a check that makes many of them needs larger timeouts and a limit on the calls in flight (`application_criticality` checks 8 applications at a time). To adapt the limits and the filters to your scale, see the Tips of [step 4](../04_traversal/README.md).
+
+</details>
 
 ## Commands
 
@@ -80,12 +92,19 @@ make ci BEAT=retry           # Retry all on both proposed changes
 make ci BEAT=cleanup         # delete both branches
 ```
 
-An edit on the branch does not run the checks again: after each fix beat, run `retry` (Retry all in the UI) and wait about 1 minute. `merge` acts on `move-payments-01` only: after `app-fix` it leaves `main` as seeded, where a merged `fw-lys-r02` would stay after `cleanup`.
+An edit on the branch does not run the checks again: after each fix beat, run `retry` (Retry all in the UI) and wait about 1 minute.
+
+<details>
+<summary><b>Sample output of <code>merge</code></b></summary>
+
+`merge` acts on `move-payments-01` only: after `app-fix` it leaves `main` as seeded, where a merged `fw-lys-r02` would stay after `cleanup`.
 
 ```text
 merge of move-payments-01 refused: Unable to merge proposed change containing failing checks
 move-payments-01 merged into main
 ```
+
+</details>
 
 ## Demo flow
 
@@ -108,7 +127,7 @@ move-payments-01 merged into main
 
    ![The criticality check fails: payments-01 reaches rtr-par-01 and rtr-par-02 through fw-par-p01](images/04-application-move-failed.png)
 
-8. **The hurried move.** Attach it to both firewalls (`app-hurried`): the path through `fw-par-r01` is fine, but the path through `fw-par-p01` still fails. Here both paths have 5 hops, so a shortest-paths search would see this one too. The check still reads every path, because a weak path can be longer than a good one: with shortest paths only, a restricted application with a 5-hop path through its own firewall and a 7-hop path through a prod firewall would pass.
+8. **The hurried move.** Attach it to both firewalls (`app-hurried`): the path through `fw-par-r01` is fine, but the path through `fw-par-p01` still fails. The check reads every path, not only the shortest one: a weak path can be longer than a good one.
 9. **Fix:** `fw-par-r01` only (`app-fix`), Retry all (`retry`): every check passes, and the merge goes through (`merge`).
 
 ## What it proves, where it stops
@@ -116,22 +135,6 @@ move-payments-01 merged into main
 - **CI on data works like CI on code.** A rule written once in Python blocks the merge and points to the faulty object and path. No reviewer has to remember the pairing rule.
 - **A rule checks what it encodes.** The planned cable passes. A rule nobody wrote does not exist.
 - **The Community edition has no enforced approvals.** A failing check blocks the merge; a missing review does not. See the first post for the Enterprise policies.
-
-<details>
-<summary><h2>Timings</h2></summary>
-
-Observed on a WSL2 laptop, lab sizing (1 API worker, 1 task worker, measured before the lab moved to 2 task workers), two proposed changes running at the same time. Plain observations, not a benchmark.
-
-| Step | Time |
-| --- | --- |
-| `make push_checks`, import included | 35 s |
-| `firewall_dual_homing`, `application_isolation` | 6 to 29 s |
-| `application_criticality`, 18 applications, warm (`infrahubctl check`) | 11 s |
-| `application_criticality`, 180 applications (`--sites 30`), new branch / warm | 37 s / 24 s |
-| Retry all, until the checks start | about 1 min |
-| Merge of a proposed change, one application moved (`merge` beat) | 11 s |
-
-</details>
 
 <details>
 <summary><h2>Tips</h2></summary>
