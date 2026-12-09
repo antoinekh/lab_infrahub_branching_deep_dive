@@ -52,14 +52,30 @@ async def connect(client: InfrahubClient, firewall_port: str, router_name: str) 
     print(f"{branch}: {NEW_FIREWALL} {firewall_port} cabled to {router_name} {NEW_ROUTER_PORT}")
 
 
+async def cable_on(client: InfrahubClient, router_name: str) -> InfrahubNode | None:
+    """The cable on the free port of a router, on the firewall branch, or None."""
+    branch = FIREWALL_BRANCH
+    # Found through the port, not the label: a cable drawn in the UI can have any label, or none.
+    port = await client.get(
+        kind="InterfacePhysical",
+        device__name__value=router_name,
+        name__value=NEW_ROUTER_PORT,
+        branch=branch,
+        raise_when_missing=False,
+    )
+    if port is None or not port.connector.id:
+        return None
+    return await client.get(kind="DcimCable", id=port.connector.id, branch=branch)
+
+
 async def disconnect(client: InfrahubClient, router_name: str) -> None:
     """Remove the cable and keep both ports free, as the demo does in the UI."""
     branch = FIREWALL_BRANCH
-    cable = await client.get(
-        kind="DcimCable", label__value=f"{NEW_FIREWALL}--{router_name}", branch=branch, raise_when_missing=False
-    )
-    if cable:
-        await cable.delete()
+    cable = await cable_on(client, router_name)
+    if cable is None:
+        print(f"{branch}: no cable on {router_name} {NEW_ROUTER_PORT}")
+        return
+    await cable.delete()
     print(f"{branch}: {NEW_FIREWALL} no longer cabled to {router_name}")
 
 
@@ -96,10 +112,12 @@ async def fw_fix(client: InfrahubClient) -> None:
 
 async def fw_planned(client: InfrahubClient) -> None:
     """the cable to rtr-lys-02 only planned: the design rule still counts it"""
-    cable = await client.get(kind="DcimCable", label__value=f"{NEW_FIREWALL}--rtr-lys-02", branch=FIREWALL_BRANCH)
+    cable = await cable_on(client, "rtr-lys-02")
+    if cable is None:
+        raise SystemExit(f"{FIREWALL_BRANCH}: no cable on rtr-lys-02 {NEW_ROUTER_PORT}, run fw-fix first")
     cable.status.value = "planned"
     await cable.save()
-    print(f"{FIREWALL_BRANCH}: cable {NEW_FIREWALL}--rtr-lys-02 is planned")
+    print(f"{FIREWALL_BRANCH}: the cable to rtr-lys-02 is planned")
 
 
 async def attach(client: InfrahubClient, firewall_names: list[str]) -> None:
